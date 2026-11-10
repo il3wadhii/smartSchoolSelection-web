@@ -183,6 +183,10 @@ export interface SeatAlert {
   notifiedOn: string | null
   createdOn: string
   availableSpots?: number | null
+  /** the child this alert was set for, when the parent tied it to one */
+  childID?: number | null
+  /** true when the alert's grade came from the suggested-grade rule, not the parent's own choice (only if the API sends it) */
+  gradeEstimated?: boolean
 }
 
 export const seatAlertsAPI = {
