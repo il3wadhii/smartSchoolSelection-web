@@ -6,6 +6,8 @@
 // when the parent switches them on for that child · "hidden" lines never show ·
 // the sibling discount applies to tuition only, to every child after the first
 // at the same school · monthly = yearly ÷ 12.
+// A grade the school has not published is never guessed and never zero: that
+// child is left out of the totals and flagged (notPublished).
 
 export type ExtraFeeMode = 'included' | 'optional' | 'hidden';
 export type ExtraFeeFrequency = 'yearly' | 'one_time';
@@ -117,7 +119,8 @@ export interface FamilyRow {
   child: Child;
   info: SchoolCostInfo | null;
   grade: string;
-  gradeAdjusted: boolean;
+  /** school info is loaded but the school lists no fee for this child's grade */
+  notPublished: boolean;
   isSibling: boolean;
   cost: CostResult | null;
 }
@@ -131,30 +134,46 @@ export interface FamilyTotals {
   discount: number;
   extras: number;
   oneTime: number;
-  missing: number; // children whose school info isn't loaded yet
+  noSchool: number; // children with no school chosen
+  noFees: number;   // school chosen, but no fee to use: info not loaded / failed, or grade not published
+  missing: number;  // noSchool + noFees (children left out of the totals)
+  complete: boolean; // every child was costed
 }
 
 /**
  * Cost the whole family. `infos` is keyed by schoolID; `schoolOverride` costs
- * every child at one school (used by Compare).
+ * every child at one school (used by Compare). A child that cannot be costed is
+ * left out of the totals (never costed at another grade, never counted as zero).
  */
 export function familyTotals(children: Child[], infos: Record<number, SchoolCostInfo>, schoolOverride?: number): FamilyTotals {
   const seen: Record<number, boolean> = {};
-  const t: FamilyTotals = { rows: [], perYear: 0, firstYear: 0, perMonth: 0, tuition: 0, discount: 0, extras: 0, oneTime: 0, missing: 0 };
+  const t: FamilyTotals = {
+    rows: [], perYear: 0, firstYear: 0, perMonth: 0, tuition: 0, discount: 0, extras: 0, oneTime: 0,
+    noSchool: 0, noFees: 0, missing: 0, complete: true,
+  };
   for (const child of children) {
     const sid = schoolOverride ?? child.schoolID;
-    const info = sid != null ? infos[sid] : undefined;
-    if (!info) {
-      t.missing++;
-      t.rows.push({ child, info: null, grade: child.grade, gradeAdjusted: false, isSibling: false, cost: null });
+    if (sid == null) {
+      t.noSchool++;
+      t.rows.push({ child, info: null, grade: child.grade, notPublished: false, isSibling: false, cost: null });
       continue;
     }
-    const grades = gradesOf(info);
-    const grade = grades.includes(normalizeGrade(child.grade)) ? normalizeGrade(child.grade) : grades[0] || child.grade;
+    const info = infos[sid];
+    if (!info) {
+      t.noFees++;
+      t.rows.push({ child, info: null, grade: child.grade, notPublished: false, isSibling: false, cost: null });
+      continue;
+    }
+    const grade = normalizeGrade(child.grade);
+    if (!gradesOf(info).includes(grade)) {
+      t.noFees++;
+      t.rows.push({ child, info, grade, notPublished: true, isSibling: false, cost: null });
+      continue;
+    }
     const isSibling = !!seen[info.schoolID];
     seen[info.schoolID] = true;
     const cost = costFor(info, grade, child.on || {}, isSibling);
-    t.rows.push({ child, info, grade, gradeAdjusted: grade !== normalizeGrade(child.grade), isSibling, cost });
+    t.rows.push({ child, info, grade, notPublished: false, isSibling, cost });
     t.perYear += cost.perYear;
     t.firstYear += cost.firstYear;
     t.tuition += cost.tuition;
@@ -162,6 +181,8 @@ export function familyTotals(children: Child[], infos: Record<number, SchoolCost
     t.extras += cost.extrasYearly;
     t.oneTime += cost.oneTime;
   }
+  t.missing = t.noSchool + t.noFees;
+  t.complete = t.missing === 0;
   t.perMonth = t.perYear / 12;
   return t;
 }
