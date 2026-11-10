@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, Lock } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
-import { Child, SchoolCostInfo, familyTotals, num } from '../../lib/cost'
+import { Child, FamilyRow, FamilyTotals, SchoolCostInfo, familyTotals, num } from '../../lib/cost'
 import { fetchCostInfo, loadChildren, onChildrenChange } from '../../lib/family'
 import { readParam, writeParam } from '../../lib/urlState'
 
@@ -14,6 +14,11 @@ import { readParam, writeParam } from '../../lib/urlState'
 
 type Opt = { schoolID: number; schoolName: string }
 type Side = 'a' | 'b'
+
+// A child is "not listed" at a school when it publishes no fee for that grade
+// (the maths then leaves the child out of the totals, or finds a tuition of 0).
+const notListed = (r: FamilyRow | undefined): boolean => !r || !r.cost || r.notPublished || r.cost.tuition <= 0
+const gapsOf = (t: FamilyTotals | null): string[] => (t ? t.rows.filter(notListed).map((r) => r.child.name) : [])
 
 export default function FamilyComparePage() {
   const { isAuthenticated } = useAuth()
@@ -73,12 +78,18 @@ export default function FamilyComparePage() {
   const listed = (t: typeof ta) => !!t?.rows.some((r) => r.cost?.hasExtras)
   const la = listed(ta), lb = listed(tb)
 
+  // children a school has no fee for: their rows say "Not listed" and its total is incomplete
+  const gapsA = gapsOf(ta), gapsB = gapsOf(tb)
+  const partialA = gapsA.length > 0, partialB = gapsB.length > 0
+  const anyPartial = partialA || partialB
+
   const rows = useMemo(() => {
     if (!ta || !tb) return []
     const pct = (t: NonNullable<typeof ta>) => (t.tuition ? Math.round(((t.perYear - t.tuition) / t.tuition) * 100) : 0)
+    const tuitionOf = (r: FamilyRow | undefined): number | null => (notListed(r) ? null : r!.cost!.tuition)
     type Row = { label: string; a: number | null; b: number | null; suffix: string }
     const out: Row[] = [
-      ...children.map((c, i) => ({ label: `${c.name} · ${ta.rows[i]?.grade || c.grade} tuition`, a: ta.rows[i]?.cost?.tuition || 0, b: tb.rows[i]?.cost?.tuition || 0, suffix: '' })),
+      ...children.map((c, i) => ({ label: `${c.name} · ${c.grade} tuition`, a: tuitionOf(ta.rows[i]), b: tuitionOf(tb.rows[i]), suffix: '' })),
       { label: 'Sibling discount', a: ta.discount ? -ta.discount : 0, b: tb.discount ? -tb.discount : 0, suffix: '' },
       { label: 'Extras per year', a: la ? ta.extras : null, b: lb ? tb.extras : null, suffix: '' },
       { label: 'One-time fees, first year', a: la ? ta.oneTime : null, b: lb ? tb.oneTime : null, suffix: '' },
@@ -88,7 +99,10 @@ export default function FamilyComparePage() {
   }, [children, ta, tb, la, lb])
 
   const diff = ta && tb ? Math.abs(ta.perYear - tb.perYear) : 0
-  const cheaper = ta && tb && diff > 0 ? (ta.perYear < tb.perYear ? a : b) : null
+  const cheaper = ta && tb && !anyPartial && diff > 0 ? (ta.perYear < tb.perYear ? a : b) : null
+  const verdict = anyPartial
+    ? "Yearly totals can't be compared until both schools list every child's grade"
+    : cheaper ? `${cheaper.schoolName} costs ${num(diff)} KWD less a year` : 'Same yearly cost'
 
   const Pick = ({ side }: { side: Side }) => (
     <div>
@@ -142,20 +156,24 @@ export default function FamilyComparePage() {
                   ))}
                   <tr className="total">
                     <td>Per year, KWD</td>
-                    <td><span className={`v${ta.perYear < tb.perYear ? ' win' : ''}`}>{num(ta.perYear)}</span></td>
-                    <td><span className={`v${tb.perYear < ta.perYear ? ' win' : ''}`}>{num(tb.perYear)}</span></td>
+                    <td>{partialA ? <span className="v na">Incomplete</span> : <span className={`v${!anyPartial && ta.perYear < tb.perYear ? ' win' : ''}`}>{num(ta.perYear)}</span>}</td>
+                    <td>{partialB ? <span className="v na">Incomplete</span> : <span className={`v${!anyPartial && tb.perYear < ta.perYear ? ' win' : ''}`}>{num(tb.perYear)}</span>}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <span className="prev-fc-verdict" aria-live="polite">{cheaper ? `${cheaper.schoolName} costs ${num(diff)} KWD less a year` : 'Same yearly cost'}</span>
+            <span className="prev-fc-verdict" aria-live="polite">{verdict}</span>
+            {[partialA && { s: a, names: gapsA }, partialB && { s: b, names: gapsB }].filter(Boolean).map((x) => {
+              const { s, names } = x as { s: SchoolCostInfo; names: string[] }
+              return <p key={s.schoolID} className="prev-kid-note">{s.schoolName} doesn&apos;t list fees for the grade of {names.join(', ')}, so its yearly total is incomplete.</p>
+            })}
             {[!la && a, !lb && b].filter(Boolean).map((s) => (
               <p key={(s as SchoolCostInfo).schoolID} className="prev-kid-note">{(s as SchoolCostInfo).schoolName} hasn&apos;t listed its extra charges yet, so its total is tuition only.</p>
             ))}
             <div className="prev-fc-3y">
               <div className="prev-cost-label">Over 3 years at today&apos;s fees</div>
-              <div className="prev-kv"><span className="k">{a.schoolName}</span><span className="v">≈ {num(ta.firstYear + ta.perYear * 2)} KWD</span></div>
-              <div className="prev-kv"><span className="k">{b.schoolName}</span><span className="v">≈ {num(tb.firstYear + tb.perYear * 2)} KWD</span></div>
+              <div className="prev-kv"><span className="k">{a.schoolName}</span><span className="v">{partialA ? 'Incomplete' : `≈ ${num(ta.firstYear + ta.perYear * 2)} KWD`}</span></div>
+              <div className="prev-kv"><span className="k">{b.schoolName}</span><span className="v">{partialB ? 'Incomplete' : `≈ ${num(tb.firstYear + tb.perYear * 2)} KWD`}</span></div>
             </div>
           </div>
         ) : isAuthenticated ? (
