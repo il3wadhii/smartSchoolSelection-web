@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Lock, Pencil, Plus, Scale, Trash2 } from 'lucide-react'
+import { Lock, Pencil, Plus, RotateCw, Scale, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
 import { ChildPayload, ChildSaved, ImportItem, ServerChild } from '@/lib/childrenApi'
 import { Child, SchoolCostInfo, familyTotals, feeKey, num } from '../lib/cost'
-import { clearDeviceChildren, fetchCostInfo, importSnoozed, loadChildren, onChildrenChange, snoozeImport } from '../lib/family'
+import { clearDeviceChildren, fetchCostInfo, importSnoozed, loadChildren, onChildrenChange, removeDeviceChildren, snoozeImport } from '../lib/family'
 import { gradeOf, isOverride, nameOf, toCostChild, useChildren } from '../lib/children'
 import { readParam, writeParam } from '../lib/urlState'
 import { FeeSwitch } from '../components/CostCalculator'
@@ -18,17 +18,22 @@ import '../children.css'
 // My family: each child (saved on the parent's account) with a grade and a
 // school, costed with tuition + the school's extra charges, and the family's
 // yearly total. The form lives at /preview/family?child=new|<id>.
+// The yearly total is shown only when every child is costed; a fee a school has
+// not published is never guessed and never counted as zero.
 
-const AV = ['#F4961E', '#1F8A78', '#5B4FA8', '#B4581A', '#2E6F95']
+const AV = ['var(--teal)', 'var(--teald)', 'var(--ink)']
 type Opt = { schoolID: number; schoolName: string }
 type Note = { kind: 'ok' | 'err'; text: string } | null
 
 const count = new Intl.NumberFormat('en-GB')
+const plural = (n: number, one: string, many: string) => `${count.format(n)} ${n === 1 ? one : many}`
+const tally = (v: unknown): number => (Array.isArray(v) ? v.length : Number(v) || 0)
 
 function savedNote(d: ChildSaved): string {
   let s = d.gradeChanged && d.child ? `Saved. The grade is now ${gradeOf(d.child) ?? 'not set'}.` : 'Saved.'
-  const n = typeof d.alertsDeactivated === 'number' ? d.alertsDeactivated : d.alertsDeactivated ? 1 : 0
-  if (n > 0) s += ` ${n > 1 ? `${count.format(n)} seat alerts` : 'A seat alert'} for the old grade ${n > 1 ? 'were' : 'was'} switched off.`
+  const raw: unknown = d.alertsDeactivated
+  const n = Array.isArray(raw) ? raw.length : typeof raw === 'number' ? raw : raw ? 1 : 0
+  if (n > 0) s += ` ${n > 1 ? `${count.format(n)} seat alerts` : 'A seat alert'} for the old grade ${n > 1 ? 'were' : 'was'} switched off. To watch the new grade, choose Notify me on the school's Fees tab.`
   return s
 }
 
@@ -37,11 +42,14 @@ export default function FamilyPage() {
   const kids = useChildren(isAuthenticated)
   const [editing, setEditing] = useState<string | null>(null) // 'new' | childID
   const [infos, setInfos] = useState<Record<number, SchoolCostInfo>>({})
+  const [failed, setFailed] = useState<Record<number, boolean>>({}) // schools whose fee lookup finished without fees
   const [schools, setSchools] = useState<Opt[]>([])
   const [confirmRm, setConfirmRm] = useState<number | null>(null)
   const [note, setNote] = useState<Note>(null)
   const [device, setDevice] = useState<Child[]>([])
   const [snoozed, setSnoozed] = useState(true)
+  const [retrying, setRetrying] = useState(false)
+  const keepRef = useRef<HTMLButtonElement>(null)
 
   // ?child=new|<id> opens the form; written back with replaceState (no nickname or birth month ever)
   useEffect(() => {
@@ -69,10 +77,11 @@ export default function FamilyPage() {
   }, [])
 
   const editChild: ServerChild | null = editing && editing !== 'new' ? kids.children.find((c) => String(c.childID) === editing) || null : null
-  // an id that is not in the list (deleted, or not ours) falls back to the list
+  // an id that is not in the list (deleted, or not ours) falls back to the list;
+  // not while the list itself failed to load, or a deep link would be lost
   useEffect(() => {
-    if (kids.loaded && editing && editing !== 'new' && !editChild) { setEditing(null); writeParam('child', null) }
-  }, [kids.loaded, editing, editChild])
+    if (kids.loaded && !kids.error && editing && editing !== 'new' && !editChild) { setEditing(null); writeParam('child', null) }
+  }, [kids.loaded, kids.error, editing, editChild])
 
   const costKids = useMemo(
     () => kids.children.map((c) => toCostChild(c, kids.children, schools.find((s) => s.schoolID === c.targetSchoolID)?.schoolName)).filter((c): c is Child => c !== null),
@@ -80,23 +89,38 @@ export default function FamilyPage() {
   )
   const noGrade = kids.children.length - costKids.length
 
-  // cost info for every school a child is at
+  // cost info for every school a child is at; a finished lookup with no fees is remembered in `failed`
   useEffect(() => {
     if (!isAuthenticated) return
-    const ids = [...new Set(costKids.map((c) => c.schoolID).filter((x): x is number => x != null))].filter((id) => !infos[id])
+    const ids = [...new Set(costKids.map((c) => c.schoolID).filter((x): x is number => x != null))].filter((id) => !infos[id] && !failed[id])
     if (!ids.length) return
     let alive = true
     Promise.all(ids.map(fetchCostInfo)).then((list) => {
       if (!alive) return
       const add: Record<number, SchoolCostInfo> = {}
-      list.forEach((info) => { if (info) add[info.schoolID] = info })
+      const bad: Record<number, boolean> = {}
+      ids.forEach((id, i) => {
+        const info = list[i]
+        if (info) add[info.schoolID] = info
+        else bad[id] = true
+      })
       if (Object.keys(add).length) setInfos((p) => ({ ...p, ...add }))
+      if (Object.keys(bad).length) setFailed((p) => ({ ...p, ...bad }))
     })
     return () => { alive = false }
-  }, [costKids, infos, isAuthenticated])
+  }, [costKids, infos, failed, isAuthenticated])
+
+  const retryFees = (schoolID: number) => setFailed((p) => { const n = { ...p }; delete n[schoolID]; return n })
 
   const totals = useMemo(() => familyTotals(costKids, infos), [costKids, infos])
   const rowById = useMemo(() => Object.fromEntries(totals.rows.map((r) => [r.child.id, r])), [totals])
+  // children whose school is chosen but whose fee lookup has not finished yet
+  const pending = totals.rows.filter((r) => !r.cost && !r.info && r.child.schoolID != null && !failed[r.child.schoolID]).length
+  const unpublished = totals.noFees - pending
+  const complete = totals.complete && noGrade === 0
+
+  // focus the safe choice when the remove confirmation opens
+  useEffect(() => { if (confirmRm != null) keepRef.current?.focus() }, [confirmRm])
 
   const patch = async (c: ServerChild, p: ChildPayload) => {
     const r = await kids.update(c.childID, p)
@@ -123,18 +147,35 @@ export default function FamilyPage() {
     setNote(r.ok ? { kind: 'ok', text: 'Removed.' } : { kind: 'err', text: r.message })
   }
 
+  const keepChild = (c: ServerChild) => {
+    setConfirmRm(null)
+    setTimeout(() => document.getElementById(`rm-${c.childID}`)?.focus(), 0)
+  }
+
   const doImport = async (items: ImportItem[]): Promise<{ ok: boolean; message: string }> => {
     const r = await kids.importDevice(items)
     if (!r.ok) return { ok: false, message: r.message }
-    const rej = Array.isArray(r.data.rejected) ? r.data.rejected.length : Number(r.data.rejected) || 0
-    if (rej === 0) {
-      clearDeviceChildren(); setDevice([])
+    const d = r.data
+    const rejList = Array.isArray(d.rejected) ? d.rejected : d.rejected == null ? [] : null // null = a bare count: positions unknown
+    const rej = tally(d.rejected)
+    const done = tally(d.imported) + tally(d.skipped) // now on the account (skipped = already there)
+    const rejIdx = new Set<number>((rejList || []).map((x: any) => Number(x?.index)).filter((i) => Number.isInteger(i)))
+    // forget from the device only the children the API confirmed, and only if its counts add up
+    const consistent = rejList !== null && done === items.length - rejIdx.size
+    if (consistent) removeDeviceChildren(items.filter((_, i) => !rejIdx.has(i)).map((it) => it.clientKey))
+    const left = loadChildren()
+    setDevice(left)
+    if (left.length === 0 && rej === 0) {
       setNote({ kind: 'ok', text: 'Added to your account.' })
     } else {
-      setNote({ kind: 'err', text: `${count.format(rej)} could not be added and ${rej > 1 ? 'are' : 'is'} still saved on this device.` })
+      const stay = Math.max(left.length, rej)
+      const text = `${done > 0 ? `${count.format(done)} on your account. ` : ''}${plural(stay, 'child is', 'children are')} still saved on this device${rej > 0 ? `, ${count.format(rej)} could not be added` : '. Your account is full, so remove a child to add the rest'}.`
+      setNote({ kind: rej > 0 ? 'err' : 'ok', text })
     }
     return { ok: true, message: '' }
   }
+
+  const tryAgain = async () => { setRetrying(true); await kids.reload(); setRetrying(false) }
 
   if (isLoading || (isAuthenticated && !kids.loaded)) return <div className="prev-c"><div className="prev-spinner" /></div>
 
@@ -165,8 +206,9 @@ export default function FamilyPage() {
     )
   }
 
+  const down = !!kids.error // the children list could not be loaded: do not offer to add or import
   const atMax = kids.children.length >= kids.maxChildren
-  const showForm = editing === 'new' || !!editChild
+  const showForm = !down && (editing === 'new' || !!editChild)
 
   return (
     <section className="prev-section" style={{ paddingTop: 26 }}>
@@ -174,19 +216,26 @@ export default function FamilyPage() {
         {header}
 
         {note && <p className={note.kind === 'ok' ? 'prev-ch-ok' : 'prev-ch-err'} role={note.kind === 'ok' ? 'status' : 'alert'}>{note.text}</p>}
-        {kids.error && <p className="prev-ch-err" role="alert">{kids.error}</p>}
+
+        {down && (
+          <div className="prev-card prev-ch-down">
+            <p className="prev-ch-err" role="alert">{kids.error}</p>
+            <div><button type="button" className="btnO" onClick={tryAgain} disabled={retrying}><RotateCw size={18} aria-hidden="true" /> {retrying ? 'Trying…' : 'Try again'}</button></div>
+          </div>
+        )}
 
         {showForm ? (
           <ChildForm key={editing} child={editChild} academicYear={kids.academicYear} gradeRuleConfirmed={kids.gradeRuleConfirmed}
             onSave={onSave} onCancel={() => go(null)} />
         ) : (
           <>
-            {device.length > 0 && !snoozed && (
-              <ImportDeviceChildren device={device} room={kids.maxChildren - kids.children.length}
-                onImport={doImport} onSnooze={() => { snoozeImport(); setSnoozed(true) }} />
+            {!down && device.length > 0 && !snoozed && (
+              <ImportDeviceChildren device={device} room={kids.maxChildren - kids.children.length} max={kids.maxChildren}
+                onImport={doImport} onSnooze={() => { snoozeImport(); setSnoozed(true) }}
+                onDelete={() => { clearDeviceChildren(); setDevice([]); setNote({ kind: 'ok', text: 'Deleted from this device.' }) }} />
             )}
 
-            {kids.children.length === 0 && (
+            {!down && kids.children.length === 0 && (
               <div className="prev-card prev-ch-empty">
                 <p>No children yet.</p>
                 <button type="button" className="btnO" onClick={() => go('new')}><Plus size={18} /> Add a child</button>
@@ -197,6 +246,8 @@ export default function FamilyPage() {
               const r = rowById[String(c.childID)]
               const name = nameOf(c, kids.children)
               const g = gradeOf(c)
+              const sid = c.targetSchoolID
+              const lookupFailed = sid != null && !!failed[sid] && !r?.cost && !r?.notPublished
               const opt = r?.info ? r.info.extraFees.filter((x) => x.mode === 'optional') : []
               const on = (c.extras?.on || {}) as Record<string, boolean>
               return (
@@ -220,11 +271,19 @@ export default function FamilyPage() {
                       </select>
                     </div>
                     <div className="prev-kid-cost" aria-live="polite">
-                      {r?.cost ? <><b>{num(r.cost.perYear)}</b><small>KWD a year</small></> : c.targetSchoolID != null && g ? <small>Loading…</small> : null}
+                      {r?.cost
+                        ? <><b>{num(r.cost.perYear)}</b><small>KWD a year</small></>
+                        : sid != null && g
+                          ? r?.notPublished
+                            ? <small>Not published for {g}</small>
+                            : lookupFailed
+                              ? <small>Fees not available</small>
+                              : <small>Loading…</small>
+                          : null}
                     </div>
                     <div className="prev-ch-acts">
                       <button type="button" className="prev-ch-act" aria-label={`Edit ${name}`} onClick={() => go(String(c.childID))}><Pencil size={16} aria-hidden="true" /> Edit</button>
-                      <button type="button" className="prev-ch-act rm" aria-label={`Remove ${name}`} onClick={() => setConfirmRm(c.childID)}><Trash2 size={16} aria-hidden="true" /> Remove</button>
+                      <button type="button" id={`rm-${c.childID}`} className="prev-ch-act rm" aria-label={`Remove ${name}`} onClick={() => setConfirmRm(c.childID)}><Trash2 size={16} aria-hidden="true" /> Remove</button>
                     </div>
                   </div>
 
@@ -233,12 +292,18 @@ export default function FamilyPage() {
                       Remove {name}? This removes the profile from your account. Seat alerts you set stay in your account.{' '}
                       <Link href="/preview/saved" style={{ color: 'var(--teald)', fontWeight: 700, textDecoration: 'underline' }}>See your seat alerts</Link>
                       <button type="button" className="yes" onClick={() => doRemove(c)}>Remove</button>
-                      <button type="button" className="no" onClick={() => setConfirmRm(null)}>Keep</button>
+                      <button type="button" className="no" ref={keepRef} onClick={() => keepChild(c)}>Keep</button>
                     </div>
                   )}
 
                   {!g && <p className="prev-kid-note">Add a birth month or choose a grade to see the cost. <Link href={`/preview/family?child=${c.childID}`} style={{ color: 'var(--teald)', fontWeight: 700 }}>Edit {name}</Link></p>}
-                  {r?.gradeAdjusted && <p className="prev-kid-note">{r.info?.schoolName} doesn&apos;t list fees for {g}, so this uses {r.grade}.</p>}
+                  {r?.notPublished && <p className="prev-kid-note">{r.info?.schoolName} hasn&apos;t published fees for {g}, so {name} is not counted in the total.</p>}
+                  {lookupFailed && sid != null && (
+                    <p className="prev-kid-note">
+                      Fees could not be loaded for this school, or it has not published them. {name} is not counted in the total.{' '}
+                      <button type="button" className="prev-ch-act retry" aria-label={`Try again to load fees for ${name}`} onClick={() => retryFees(sid)}><RotateCw size={16} aria-hidden="true" /> Try again</button>
+                    </p>
+                  )}
 
                   {opt.map((x) => {
                     const k = feeKey(x); const active = !!on[k]
@@ -257,7 +322,7 @@ export default function FamilyPage() {
               )
             })}
 
-            {kids.children.length > 0 && (
+            {!down && kids.children.length > 0 && (
               <div style={{ margin: '4px 0 16px' }}>
                 {atMax
                   ? <p className="prev-ch-hint">You have {count.format(kids.maxChildren)} children, the most an account can hold.</p>
@@ -271,17 +336,22 @@ export default function FamilyPage() {
                 <div className="k">Whole family · per year</div>
                 <div className="row">
                   <div>
-                    {totals.oneTime > 0 && <div className="sub">First year {num(totals.firstYear)} KWD, including one-time fees</div>}
-                    {totals.missing > 0 && <div className="sub warn">{totals.missing} {totals.missing > 1 ? 'children' : 'child'} without a school yet</div>}
-                    {noGrade > 0 && <div className="sub warn">{noGrade} {noGrade > 1 ? 'children' : 'child'} without a grade, not counted</div>}
+                    {complete && totals.oneTime > 0 && <div className="sub">First year {num(totals.firstYear)} KWD, including one-time fees</div>}
+                    {totals.noSchool > 0 && <div className="sub warn">{plural(totals.noSchool, 'child has', 'children have')} no school chosen</div>}
+                    {unpublished > 0 && <div className="sub warn">{plural(unpublished, 'child has', 'children have')} fees that are not published or could not load</div>}
+                    {pending > 0 && <div className="sub">Loading fees…</div>}
+                    {noGrade > 0 && <div className="sub warn">{plural(noGrade, 'child has', 'children have')} no grade yet</div>}
+                    {!complete && <div className="sub">The yearly total shows once every child has a school, a grade and published fees.</div>}
                   </div>
-                  <div className="n" aria-live="polite">{num(totals.perYear)}<i> KWD</i></div>
+                  <div className="n" aria-live="polite">{complete ? <>{num(totals.perYear)}<i> KWD</i></> : '—'}</div>
                 </div>
-                <div className="tags">
-                  <span>≈ {num(totals.perMonth)} KWD a month</span>
-                  <span>Tuition {num(totals.tuition - totals.discount)} + extras {num(totals.extras)}</span>
-                  {totals.discount > 0 && <span>Siblings save {num(totals.discount)}</span>}
-                </div>
+                {complete && (
+                  <div className="tags">
+                    <span>≈ {num(totals.perMonth)} KWD a month</span>
+                    <span>Tuition {num(totals.tuition - totals.discount)} + extras {num(totals.extras)}</span>
+                    {totals.discount > 0 && <span>Siblings save {num(totals.discount)}</span>}
+                  </div>
+                )}
                 <Link href="/preview/family/compare" className="btnT go"><Scale size={16} /> Compare With Another School</Link>
               </div>
             )}
