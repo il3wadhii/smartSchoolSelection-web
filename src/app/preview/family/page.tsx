@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Lock, Pencil, Plus, Scale, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
+import SchoolThumb from '../components/SchoolThumb'
 import { ChildPayload, ChildSaved, ImportItem, ServerChild } from '@/lib/childrenApi'
 import { Child, SchoolCostInfo, familyTotals, feeKey, num } from '../lib/cost'
 import { clearDeviceChildren, fetchCostInfo, importSnoozed, loadChildren, onChildrenChange, snoozeImport } from '../lib/family'
@@ -20,7 +21,7 @@ import '../children.css'
 // yearly total. The form lives at /preview/family?child=new|<id>.
 
 const AV = ['#F4961E', '#1F8A78', '#5B4FA8', '#B4581A', '#2E6F95']
-type Opt = { schoolID: number; schoolName: string }
+type Opt = { schoolID: number; schoolName: string; schoolImgURL?: string }
 type Note = { kind: 'ok' | 'err'; text: string } | null
 
 const count = new Intl.NumberFormat('en-GB')
@@ -61,7 +62,7 @@ export default function FamilyPage() {
     let alive = true
     schoolsAPI.list(1, 200).then((res) => {
       if (alive && res.success && res.data) {
-        const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName }))
+        const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName, schoolImgURL: s.schoolImgURL }))
         setSchools(list.sort((a, b) => a.schoolName.localeCompare(b.schoolName)))
       }
     }).catch(() => {})
@@ -212,12 +213,15 @@ export default function FamilyPage() {
                         {g && isOverride(c) && <span className="prev-ch-own">Your choice</span>}
                         {g && !isOverride(c) && !kids.gradeRuleConfirmed && <span className="prev-est">estimate</span>}
                       </div>
+                      <div className="prev-kid-schoolrow">
+                      {(() => { const sc = schools.find((s) => s.schoolID === c.targetSchoolID); return sc ? <SchoolThumb src={sc.schoolImgURL} name={sc.schoolName} size={40} /> : null })()}
                       <select className="prev-select prev-kid-school" value={c.targetSchoolID ?? ''} aria-label={`School for ${name}`} name={`school-${c.childID}`} autoComplete="off"
                         onChange={(e) => patch(c, { targetSchoolID: e.target.value ? Number(e.target.value) : null, extras: { ...(c.extras || {}), on: {} } })}>
                         <option value="">Choose a school…</option>
                         {c.targetSchoolID != null && !schools.some((s) => s.schoolID === c.targetSchoolID) && <option value={c.targetSchoolID}>{rowById[String(c.childID)]?.info?.schoolName || 'Chosen school'}</option>}
                         {schools.map((s) => <option key={s.schoolID} value={s.schoolID}>{s.schoolName}</option>)}
                       </select>
+                      </div>
                     </div>
                     <div className="prev-kid-cost" aria-live="polite">
                       {r?.cost ? <><b>{num(r.cost.perYear)}</b><small>KWD a year</small></> : c.targetSchoolID != null && g ? <small>Loading…</small> : null}

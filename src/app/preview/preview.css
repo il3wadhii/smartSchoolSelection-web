@@ -763,6 +763,12 @@
 .prev-fc-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .prev-fc-table th { font-family: var(--font-poppins); font-size: 13.5px; font-weight: 700; color: var(--ink); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
 .prev-fc-table th:first-child { text-align: left; }
+/* small square school picture, for rows and table headers */
+.prev-sthumb { flex: none; display: block; border-radius: 10px; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.prev-sthumb.mono { display: flex; align-items: center; justify-content: center; background: var(--ttint); color: var(--teald); font-family: var(--font-poppins); font-weight: 800; }
+.prev-fc-table th .prev-sthumb { margin: 0 auto 6px; }
+.prev-kid-schoolrow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.prev-kid-schoolrow .prev-kid-school { flex: 1; min-width: 0; margin-top: 0; }
 .prev-fc-table td { border-top: 1px solid var(--line); padding: 10px 6px; text-align: center; }
 .prev-fc-table td:first-child { text-align: left; color: var(--ink); }
 .prev-fc-table td .v { display: inline-block; font-family: var(--font-poppins); font-weight: 700; padding: 2px 9px; border-radius: 8px; }

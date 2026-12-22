@@ -43,7 +43,7 @@ function initials(name: string) {
 export default function PreviewCompare() {
   const { compareIds, toggleCompare, removeCompare, clearCompare, maxReached } = useCompare()
   const [grade, setGrade] = useState('')
-  const [allSchools, setAllSchools] = useState<Array<{ schoolID: number; schoolName: string }>>([])
+  const [allSchools, setAllSchools] = useState<Array<{ schoolID: number; schoolName: string; schoolImgURL?: string }>>([])
   const [schools, setSchools] = useState<ComparisonSchool[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -164,7 +164,8 @@ export default function PreviewCompare() {
               <div className="prev-crow">
                 <div className="prev-clabel">School</div>
                 {schools.map((s) => {
-                  const logo = getImageUrl(s.schoolImgURL)
+                  // the compare answer carries no picture: take it from the school list
+                  const logo = getImageUrl(s.schoolImgURL || allSchools.find((x) => x.schoolID === s.schoolID)?.schoolImgURL)
                   return (
                     <div key={s.schoolID} className="prev-chead">
                       <button type="button" className="rm" onClick={() => removeCompare(s.schoolID)} aria-label={`Remove ${s.schoolName}`}><X size={14} /></button>

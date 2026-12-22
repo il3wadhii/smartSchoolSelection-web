@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, Lock } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
+import SchoolThumb from '../../components/SchoolThumb'
 import { Child, SchoolCostInfo, familyTotals, num } from '../../lib/cost'
 import { fetchCostInfo, loadChildren, onChildrenChange } from '../../lib/family'
 import { readParam, writeParam } from '../../lib/urlState'
@@ -12,7 +13,7 @@ import { readParam, writeParam } from '../../lib/urlState'
 // Family cost compare: the same children costed at two schools, line by line.
 // ?a=<schoolID>&b=<schoolID> keeps the pair in the link.
 
-type Opt = { schoolID: number; schoolName: string }
+type Opt = { schoolID: number; schoolName: string; schoolImgURL?: string }
 type Side = 'a' | 'b'
 
 export default function FamilyComparePage() {
@@ -36,7 +37,7 @@ export default function FamilyComparePage() {
     let alive = true
     schoolsAPI.list(1, 200).then((res) => {
       if (alive && res.success && res.data) {
-        const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName }))
+        const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName, schoolImgURL: s.schoolImgURL }))
         setSchools(list.sort((x, y) => x.schoolName.localeCompare(y.schoolName)))
       }
     }).catch(() => {})
@@ -67,6 +68,7 @@ export default function FamilyComparePage() {
   }
 
   const a = infos.a, b = infos.b
+  const imgOf = (id: number) => schools.find((x) => x.schoolID === id)?.schoolImgURL
   const ta = useMemo(() => (a ? familyTotals(children, { [a.schoolID]: a }, a.schoolID) : null), [children, a])
   const tb = useMemo(() => (b ? familyTotals(children, { [b.schoolID]: b }, b.schoolID) : null), [children, b])
 
@@ -131,7 +133,7 @@ export default function FamilyComparePage() {
           <div className="prev-card">
             <div style={{ overflowX: 'auto' }}>
               <table className="prev-fc-table">
-                <thead><tr><th scope="col"><span className="sr-only">Line</span></th><th scope="col">{a.schoolName}</th><th scope="col">{b.schoolName}</th></tr></thead>
+                <thead><tr><th scope="col"><span className="sr-only">Line</span></th><th scope="col"><SchoolThumb src={imgOf(a.schoolID)} name={a.schoolName} size={48} />{a.schoolName}</th><th scope="col"><SchoolThumb src={imgOf(b.schoolID)} name={b.schoolName} size={48} />{b.schoolName}</th></tr></thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.label}>
