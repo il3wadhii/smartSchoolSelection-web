@@ -7,11 +7,14 @@ import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
 import SchoolThumb from '../../components/SchoolThumb'
 import { Child, FamilyRow, FamilyTotals, SchoolCostInfo, familyTotals, num } from '../../lib/cost'
-import { fetchCostInfo, loadChildren, onChildrenChange } from '../../lib/family'
+import { fetchCostInfo } from '../../lib/family'
+import { toCostChild, useChildren } from '../../lib/children'
 import { readParam, writeParam } from '../../lib/urlState'
 
 // Family cost compare: the same children costed at two schools, line by line.
 // ?a=<schoolID>&b=<schoolID> keeps the pair in the link.
+// The children are the ones saved on the parent's account (the same list as My family),
+// not the old device-only list: a signed-in parent's children were being missed.
 
 type Opt = { schoolID: number; schoolName: string; schoolImgURL?: string }
 type Side = 'a' | 'b'
@@ -22,21 +25,27 @@ const notListed = (r: FamilyRow | undefined): boolean => !r || !r.cost || r.notP
 const gapsOf = (t: FamilyTotals | null): string[] => (t ? t.rows.filter(notListed).map((r) => r.child.name) : [])
 
 export default function FamilyComparePage() {
-  const { isAuthenticated } = useAuth()
-  const [children, setChildren] = useState<Child[]>([])
+  const { isAuthenticated, isLoading } = useAuth()
+  const kids = useChildren(isAuthenticated)
+  // a child with no grade yet (no birth month and no chosen grade) cannot be costed
+  const children = useMemo(
+    () => kids.children.map((c) => toCostChild(c, kids.children)).filter((c): c is Child => c !== null),
+    [kids.children],
+  )
+  const noGrade = kids.children.length - children.length
   const [schools, setSchools] = useState<Opt[]>([])
   const [ids, setIds] = useState<Record<Side, number | null>>({ a: null, b: null })
   const [infos, setInfos] = useState<Record<Side, SchoolCostInfo | null>>({ a: null, b: null })
   const [loading, setLoading] = useState<Record<Side, boolean>>({ a: false, b: false })
 
+  useEffect(() => { setIds({ a: Number(readParam('a')) || null, b: Number(readParam('b')) || null }) }, [])
+
+  // no school A in the link: start from the first child's school, once the children have arrived
   useEffect(() => {
-    const kids = loadChildren()
-    setChildren(kids)
-    const a = Number(readParam('a')) || kids.find((c) => c.schoolID != null)?.schoolID || null
-    const b = Number(readParam('b')) || null
-    setIds({ a, b })
-    return onChildrenChange(() => setChildren(loadChildren()))
-  }, [])
+    if (!kids.loaded || readParam('a')) return
+    const first = children.find((c) => c.schoolID != null)?.schoolID
+    if (first) setIds((p) => (p.a ? p : { ...p, a: first }))
+  }, [kids.loaded, children])
 
   useEffect(() => {
     let alive = true
@@ -137,9 +146,17 @@ export default function FamilyComparePage() {
 
         <div className="prev-card"><div className="prev-fc-pick"><Pick side="a" /><Pick side="b" /></div></div>
 
-        {children.length === 0 ? (
+        {!isAuthenticated ? null : isLoading || !kids.loaded ? (
+          <div className="prev-spinner" />
+        ) : kids.error ? (
+          <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontSize: 15.5 }} role="alert">
+            {kids.error} <Link href="/preview/family" style={{ color: 'var(--teal)', fontWeight: 700 }}>Open My family</Link>
+          </div>
+        ) : children.length === 0 ? (
           <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontSize: 15.5 }}>
-            Add your children in <Link href="/preview/family" style={{ color: 'var(--teal)', fontWeight: 700 }}>My family</Link> first.
+            {kids.children.length === 0
+              ? <>Add your children in <Link href="/preview/family" style={{ color: 'var(--teal)', fontWeight: 700 }}>My family</Link> first.</>
+              : <>Give each child a birth month or a grade in <Link href="/preview/family" style={{ color: 'var(--teal)', fontWeight: 700 }}>My family</Link> first. A cost needs a grade.</>}
           </div>
         ) : loading.a || loading.b ? (
           <div className="prev-spinner" />
@@ -165,6 +182,7 @@ export default function FamilyComparePage() {
               </table>
             </div>
             <span className="prev-fc-verdict" aria-live="polite">{verdict}</span>
+            {noGrade > 0 && <p className="prev-kid-note">{noGrade === 1 ? 'One child has' : `${noGrade} children have`} no grade yet and {noGrade === 1 ? 'is' : 'are'} left out. Add a birth month or a grade in My family.</p>}
             {[partialA && { s: a, names: gapsA }, partialB && { s: b, names: gapsB }].filter(Boolean).map((x) => {
               const { s, names } = x as { s: SchoolCostInfo; names: string[] }
               return <p key={s.schoolID} className="prev-kid-note">{s.schoolName} doesn&apos;t list fees for the grade of {names.join(', ')}, so its yearly total is incomplete.</p>
@@ -178,9 +196,9 @@ export default function FamilyComparePage() {
               <div className="prev-kv"><span className="k">{b.schoolName}</span><span className="v">{partialB ? 'Incomplete' : `≈ ${num(tb.firstYear + tb.perYear * 2)} KWD`}</span></div>
             </div>
           </div>
-        ) : isAuthenticated ? (
+        ) : (
           <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontSize: 15.5 }}>Choose two schools above to compare your family&apos;s yearly cost.</div>
-        ) : null}
+        )}
       </div>
     </section>
   )
