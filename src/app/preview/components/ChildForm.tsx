@@ -102,9 +102,9 @@ export default function ChildForm({ child, academicYear, gradeRuleConfirmed, onS
           </span>
           <button type="button" className="prev-ch-ghost" aria-expanded={pickOpen} aria-controls={`${uid}-grades`} onClick={() => setPickOpen((o) => !o)}>Change</button>
         </div>
-        {(suggested || override) && (
+        {suggested && !override && (
           <p className="prev-ch-sug-note">
-            Based on the Ministry cut-off date. Confirm with the school.{!gradeRuleConfirmed && !override && ' This grade is an estimate.'}
+            Based on the Ministry cut-off date. Confirm with the school.{!gradeRuleConfirmed && ' This grade is an estimate.'}
           </p>
         )}
         {pickOpen && (

@@ -13,11 +13,33 @@ const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
 export function loadChildren(): Child[] {
   try {
     const raw = localStorage.getItem(KEY)
-    const list = raw ? (JSON.parse(raw) as Child[]) : []
-    return Array.isArray(list) ? list.map((c) => ({ ...c, on: c.on || {} })) : []
+    const list = raw ? JSON.parse(raw) : []
+    if (!Array.isArray(list)) return []
+    return list
+      .filter((c) => c && typeof c === 'object' && c.id != null && String(c.id) !== '')
+      .map((c) => ({
+        ...c,
+        id: String(c.id),
+        grade: typeof c.grade === 'string' ? c.grade : '',
+        on: c.on && typeof c.on === 'object' ? c.on : {},
+      })) as Child[]
   } catch {
     return []
   }
+}
+
+/**
+ * Optional-fee switches safe to send to the API: only keys that are an
+ * extraFeeID (1-10 digits) with a true/false value. Old device lists could also
+ * hold label keys ("Bus"); those are dropped, never sent.
+ */
+export function sanitizeOn(on: unknown): Record<string, boolean> {
+  const out: Record<string, boolean> = {}
+  if (!on || typeof on !== 'object' || Array.isArray(on)) return out
+  for (const [k, v] of Object.entries(on as Record<string, unknown>)) {
+    if (/^\d{1,10}$/.test(k) && typeof v === 'boolean') out[k] = v
+  }
+  return out
 }
 
 export function saveChildren(children: Child[]): void {
@@ -37,6 +59,15 @@ export function clearDeviceChildren(): void {
   } catch {
     /* storage blocked */
   }
+}
+
+/** Forget only these device children (by id / clientKey); the rest stay. Returns what is left. */
+export function removeDeviceChildren(ids: string[]): Child[] {
+  const gone = new Set(ids)
+  const left = loadChildren().filter((c) => !gone.has(c.id))
+  if (left.length === 0) clearDeviceChildren()
+  else saveChildren(left)
+  return loadChildren()
 }
 
 /** "Not now" on the import card hides it for 30 days. */

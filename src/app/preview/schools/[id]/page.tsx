@@ -250,7 +250,7 @@ export default function PreviewSchoolDetail() {
                       <button type="button" className="prev-acchead" aria-expanded={isOpen} aria-controls={`acc-${g.key}`} onClick={() => setOpen((o) => ({ ...o, [g.key]: !o[g.key] }))}>
                         <span className="prev-acctitle">{g.label}<span className="prev-accsub">{g.rows.length} grade{g.rows.length === 1 ? '' : 's'}</span></span>
                         <span className="prev-accright">
-                          {g.feeFrom !== null && <span>from KD {fmtKD.format(g.feeFrom)}</span>}
+                          {g.feeFrom !== null && <span>from {fmtKD.format(g.feeFrom)} KWD</span>}
                           {g.seatsTotal !== null && <span className="seats">{g.seatsTotal} seats</span>}
                           <ChevronDown size={18} className={isOpen ? 'rot' : ''} />
                         </span>
@@ -261,13 +261,13 @@ export default function PreviewSchoolDetail() {
                           {g.rows.map((r) => (
                             <div key={r.grade} className="prev-graderow">
                               <span className="g">{r.grade}</span>
-                              <span className="f">{r.fees !== null ? `KD ${fmtKD.format(r.fees)}` : '—'}</span>
-                              <span className="s">
+                              <span className="f">{r.fees !== null ? `${fmtKD.format(r.fees)} KWD` : '—'}</span>
+                              <div className="s">
                                 {r.seats === null ? '—' : r.seats > 0 ? <span className="ok">{r.seats} open</span> : <span className="full">Full</span>}
                                 {isAuthenticated && (r.seats === null || r.seats === 0) && normGrade(r.grade) && (
                                   <NotifyMe schoolID={school.schoolID} grade={r.grade} seatAlerts={seatAlerts} kids={kids} />
                                 )}
-                              </span>
+                              </div>
                             </div>
                           ))}
                         </div>
