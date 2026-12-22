@@ -16,9 +16,11 @@ type Theme = {
   sea: string[]    // water band gradient in front of the waterfront towers
 }
 const THEME: Record<Look, Theme> = {
-  night: { sky: ['#15232E', '#1F8A78', '#F8CFA0', '#F4961E'], far: 'rgba(20,70,78,.28)', mid: '#1E4A52', near: '#152F36', win: '#FFD39A', winOn: .55, stars: 0, glow: 'rgba(240,138,60,.35)', ground: '#10272D', paper: false,
-           rim: 'rgba(255,196,130,.42)', tile: 'rgba(140,214,220,.55)', stone: 'rgba(244,222,190,.22)', sea: ['rgba(240,170,110,.35)', 'rgba(16,39,45,.0)'] },
-  day:   { sky: ['#E6F2EE', '#EEF5F1', '#F8F4EA', '#FBF6EC'], far: '#CFE3E2', mid: '#A9CFCD', near: '#7FB5B4', win: '#FFFFFF', winOn: 0, stars: 0, glow: 'rgba(240,138,60,.18)', ground: '#5F9C9B', paper: true,
+  // "Night city": deep navy sky with stars, navy towers, a few warm lit windows
+  night: { sky: ['#0B1436', '#0A1128', '#080D22', '#060A1A'], far: 'rgba(127,176,255,.07)', mid: '#101A42', near: '#0C1434', win: '#FFD08A', winOn: .4, stars: 70, glow: 'rgba(63,224,181,.10)', ground: '#070C22', paper: false,
+           rim: 'rgba(127,176,255,.20)', tile: 'rgba(63,224,181,.42)', stone: 'rgba(255,255,255,.07)', sea: ['rgba(127,176,255,.10)', 'rgba(7,12,34,0)'] },
+  // day: the paper-cut city under a cool daylight sky that ends in the page colour (#F4F7FC)
+  day:   { sky: ['#E4EEFB', '#EBF2FB', '#F2F6FC', '#F4F7FC'], far: '#CFE3E2', mid: '#A9CFCD', near: '#7FB5B4', win: '#FFFFFF', winOn: 0, stars: 0, glow: 'rgba(240,138,60,.18)', ground: '#5F9C9B', paper: true,
            rim: 'rgba(255,255,255,.45)', tile: 'rgba(255,255,255,.55)', stone: 'rgba(255,255,255,.35)', sea: ['rgba(255,255,255,.35)', 'rgba(95,156,155,0)'] },
 }
 
@@ -230,7 +232,7 @@ function schools(c: Ctx, w: number, base: number, t: Theme) {
 
 export default function Skyline() {
   const ref = useRef<HTMLCanvasElement>(null)
-  const [look, setLook] = useState<Look>('day')
+  const [look, setLook] = useState<Look>('night')
   useEffect(() => { setLook(readLook()); return onLook(setLook) }, [])
   useEffect(() => {
     if (!ref.current) return

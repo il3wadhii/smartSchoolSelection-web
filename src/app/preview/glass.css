@@ -1,21 +1,17 @@
-/* ── Glass + Kuwait skyline looks (test) ─────────────────────────────────
+/* ── Look plumbing: theme switch + Kuwait skyline backdrop ──────────────
    .prev carries data-look="day|night" (set before paint, toggled in the header).
    The skyline is a FIXED full-viewport canvas: it stays still while the page
-   (header, hero, and every section as a frosted sheet) scrolls over it. */
+   scrolls over it. Both looks share one design; see night.css. */
 
 /* Day / Night toggle in the header */
 .prev-theme { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 4px; border-radius: 999px; border: 0; background: var(--tg-bg); color: var(--hd-fg, var(--ink)); font-family: var(--font-poppins); font-weight: 700; font-size: 13px; cursor: pointer; transition: background .2s, color .2s; }
 .prev-theme .knob { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tg-knob); color: var(--tg-knob-fg); transition: background .2s; }
 .prev-theme:hover { background: var(--tg-bg-hover); }
 .prev-theme:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.prev[data-look="day"] { --tg-bg: rgba(255,255,255,.7); --tg-bg-hover: #fff; --tg-knob: var(--orange); --tg-knob-fg: #3a2305; }
-.prev[data-look="night"] { color-scheme: dark; --tg-bg: rgba(255,255,255,.12); --tg-bg-hover: rgba(255,255,255,.2); --tg-knob: #F8CFA0; --tg-knob-fg: #15232E; }
 @media (max-width: 480px) { .prev-theme .lbl { display: none; } .prev-theme { padding-right: 4px; } }
 /* the still backdrop + everything else above it */
 .prev-skyline { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .prev[data-look] { background: transparent; }
-.prev[data-look="day"] { background: #E6F2EE; }   /* sky colour under the canvas: no light flash, honest contrast maths */
-.prev[data-look="night"] { background: #0A1A20; }
 /* lift page content above the skyline canvas — but not the floating assistant (it must stay position: fixed) */
 /* lift page content above the fixed skyline — but NOT the header: it keeps its own sticky + z-index 50 rule below */
 .prev[data-look] > :not(.prev-skyline):not(.prev-assist-fab):not(.prev-assist-panel):not(.prev-header) { position: relative; z-index: 1; }
@@ -69,25 +65,6 @@
   .prev-lookswitch button { padding: 6px 7px; }
 }
 
-/* ── Night: sunset sky, light frosted sheets ── */
-.prev[data-look="night"] {
-  --g-bg: rgba(251,246,236,.86); --g-line: rgba(255,255,255,.7); --g-blur: 18px; --g-shadow: none;
-  --hd-bg: rgba(15,79,86,.3); --hd-line: rgba(255,255,255,.18); --hd-fg: #fff; --hd-sub: rgba(255,255,255,.75);
-  --hero-fg: #fff; --hero-hl: #fff; --hero-sub: rgba(255,255,255,.9); --st-fg: #15232E; --st-sub: #44555B;
-  --card: rgba(255,255,255,.82); --line: rgba(21,35,46,.1);
-}
-.prev[data-look="night"] .prev-show-stats .st { background: rgba(255,255,255,.5); }
-.prev[data-look="night"] .prev-show-logoWrap::before { background: rgba(255,255,255,.82); }
-
-/* ── Day (paper-cut): daylight, ink text, paper-white sheets, glass on the search ── */
-.prev[data-look="day"] {
-  --g-bg: rgba(255,255,255,.82); --g-line: rgba(255,255,255,.95); --g-blur: 10px; --g-shadow: none;
-  --hd-bg: rgba(251,246,236,.72); --hd-line: rgba(30,45,51,.08); --hd-fg: var(--ink); --hd-sub: var(--teal);
-  --hero-fg: var(--ink); --hero-hl: var(--teald); --hero-sub: #44575E; --st-fg: var(--ink); --st-sub: var(--muted);
-}
-.prev[data-look="day"] .prev-show-stats .st { background: #fff; border-color: var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.prev[data-look="day"] .prev-show-stage .tile { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
-.prev[data-look="day"] .prev-show-cta .btnGhost:hover { color: #fff; }
-.prev[data-look="day"] .prev-search .prev-input { background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* ── The design itself (both palettes, night and day) lives in night.css ── */
 
 @media (prefers-reduced-motion: reduce) { .prev-skyline { transition: none; } }

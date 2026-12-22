@@ -108,8 +108,9 @@ export default function SchoolMap({ schools, selectedId, onSelect, onOpen, onBou
       zoomControl={false}
     >
       <TileLayer
-        attribution='&copy; OpenStreetMap'
-        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        maxZoom={19}
       />
       <BoundsWatcher onBoundsChange={onBoundsChange} />
       <FocusController school={selected} />

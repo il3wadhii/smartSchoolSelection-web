@@ -6,7 +6,7 @@ import { Look, readLook, applyLook, onLook } from '../lib/look'
 
 // Day / Night switch in the header. Keeps the choice for this browser.
 export default function ThemeToggle() {
-  const [look, setLook] = useState<Look>('day')
+  const [look, setLook] = useState<Look>('night')
   useEffect(() => { setLook(readLook()); return onLook(setLook) }, [])
   const next: Look = look === 'day' ? 'night' : 'day'
   return (

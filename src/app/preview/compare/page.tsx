@@ -188,7 +188,7 @@ export default function PreviewCompare() {
                 { k: 'Curriculum', r: (s: ComparisonSchool) => s.system || '—' },
                 { k: 'Stages', r: (s: ComparisonSchool) => (
                   <span style={{ display: 'inline-flex', gap: 5, justifyContent: 'center' }}>
-                    {schoolStages(s.educationalStage).map((k) => <i key={k} title={STAGE_LABEL[k]} style={{ width: 9, height: 9, borderRadius: '50%', background: STAGE_DOT[k], display: 'inline-block' }} />)}
+                    {schoolStages(s.educationalStage).map((k) => <i key={k} className={`sd-${k}`} title={STAGE_LABEL[k]} style={{ width: 9, height: 9, borderRadius: '50%', background: STAGE_DOT[k], display: 'inline-block' }} />)}
                   </span>
                 ) },
                 { k: 'Reviews', r: (s: ComparisonSchool) => s.rating?.totalReviews ?? 0 },

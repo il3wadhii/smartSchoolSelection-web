@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import './preview.css'
 import './glass.css'
+import './night.css'
 import PrevPortalBar from './components/PrevPortalBar'
 import PrevHeader from './components/PrevHeader'
 import PrevAssistant from './components/PrevAssistant'
@@ -20,8 +21,8 @@ export const metadata: Metadata = {
 
 export default function PreviewLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`prev ${poppins.variable}`} data-look="day" suppressHydrationWarning>
-      {/* picks day/night before first paint (saved choice, ?theme=, or the clock) */}
+    <div className={`prev ${poppins.variable}`} data-look="night" suppressHydrationWarning>
+      {/* picks day/night before first paint (saved choice or ?theme=; night by default) */}
       <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       <Skyline />
       <PrevPortalBar />

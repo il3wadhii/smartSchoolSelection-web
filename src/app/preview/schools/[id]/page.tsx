@@ -6,7 +6,7 @@ import { readParam, writeParam } from '../../lib/urlState'
 import Link from 'next/link'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
 import { SchoolDetails, Rating } from '@/types'
-import { schoolStages, STAGE_LABEL, StageKey, stageGradeGroups } from '@/lib/stages'
+import { schoolStages, STAGE_LABEL, StageKey, stageGradeGroups, ALL_STAGES } from '@/lib/stages'
 import SaveHeart from '../../components/SaveHeart'
 import CostCalculator from '../../components/CostCalculator'
 import NotifyMe from '../../components/NotifyMe'
@@ -40,7 +40,7 @@ function Stars({ value, empty = '#E3E1D6' }: { value: number; empty?: string }) 
   return (
     <span style={{ display: 'inline-flex', gap: 2 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} size={15} fill={i <= v ? '#F4961E' : 'transparent'} color={i <= v ? '#F4961E' : empty} strokeWidth={2} />
+        <Star key={i} size={15} className={i <= v ? undefined : 'st-empty'} fill={i <= v ? '#F4961E' : 'transparent'} color={i <= v ? '#F4961E' : empty} strokeWidth={2} />
       ))}
     </span>
   )
@@ -55,6 +55,7 @@ export default function PreviewSchoolDetail() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<TabKey>('info')
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [picFailed, setPicFailed] = useState(false)
   const seatAlerts = useSeatAlerts(isAuthenticated)
   const kids = useChildren(isAuthenticated)
 
@@ -123,9 +124,12 @@ export default function PreviewSchoolDetail() {
       <div className="prev-c">
         {/* Hero */}
         <div className="prev-dhero">
-          {logo && (
+          {logo && !picFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="bg" src={logo} alt="" width={1200} height={600} fetchPriority="high" />
+            <img className="bg" src={logo} alt="" width={1200} height={600} fetchPriority="high" onError={() => setPicFailed(true)} />
+          ) : (
+            /* no picture (or it failed to load): the school's initial */
+            <span className="mono" aria-hidden="true">{(school.schoolName || 'S').trim()[0].toUpperCase()}</span>
           )}
           <span className="scrim" />
           <Link href="/preview#schools" className="prev-dback" aria-label="Back to schools"><ArrowLeft size={18} /></Link>
@@ -150,9 +154,11 @@ export default function PreviewSchoolDetail() {
         {/* Stage chips (brand signature) */}
         {stages.length > 0 && (
           <div className="prev-dstages">
-            {stages.map((k) => (
-              <span key={k}><i style={{ background: STAGE_DOT[k] }} />{STAGE_LABEL[k]}</span>
-            ))}
+            {/* every stage is listed so the stage line can be drawn; the ones this school doesn't teach are dimmed */}
+            {ALL_STAGES.map((k) => {
+              const has = stages.includes(k)
+              return <span key={k} className={has ? undefined : 'off'} aria-hidden={has ? undefined : true}><i className={`sd-${k}`} style={{ background: STAGE_DOT[k] }} />{STAGE_LABEL[k]}</span>
+            })}
           </div>
         )}
 

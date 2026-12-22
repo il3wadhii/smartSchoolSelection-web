@@ -65,6 +65,7 @@
 .prev-header .row { display: flex; align-items: center; justify-content: space-between; height: 70px; }
 .prev-brand { display: flex; align-items: center; gap: 11px; }
 .prev-brand img { height: 52px; width: 52px; object-fit: contain; }
+.prev-brand img.prev-logo-night { display: none; }
 .prev-brand .wm { font-family: var(--font-poppins); font-weight: 800; font-size: 18px; line-height: 1; color: var(--ink); }
 .prev-brand .wm small { display: block; font-size: 13px; letter-spacing: 1.4px; color: var(--teal); font-weight: 700; margin-top: 3px; }
 .prev-logoanim { animation: prev-bob 2.8s ease-in-out infinite; transform-origin: center; }
@@ -72,6 +73,25 @@
 .prev-nav { display: flex; gap: 24px; font-weight: 700; font-size: 14.5px; }
 .prev-nav a:hover { color: var(--teal); }
 @media (max-width: 860px) { .prev-nav { display: none; } }
+/* narrow screens: menu button + drop-down with the same links */
+.prev-menubtn { display: none; width: 40px; height: 40px; border-radius: 999px; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--line); color: inherit; cursor: pointer; flex: none; }
+.prev-menubtn:hover { border-color: var(--teal); color: var(--teal); }
+.prev-mnav { display: none; }
+@media (max-width: 860px) {
+  .prev-menubtn { display: inline-flex; }
+  .prev-mnav { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.18); padding: 8px 0 12px; }
+  .prev-mnav a { display: block; padding: 13px 4px; font-family: var(--font-poppins); font-weight: 700; font-size: 16px; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .prev-mnav a:last-child { border-bottom: 0; }
+  .prev-mnav a:hover { color: var(--teal); }
+  .prev-mnav a.acct { display: none; }
+  .prev-actions { gap: 10px; }
+}
+@media (max-width: 600px) { .prev-header .wm { display: none; } }   /* logo-only header on phones */
+@media (max-width: 480px) {
+  /* very narrow: "Sign in" moves into the menu so nothing is squeezed */
+  .prev-header .prev-signin { display: none; }
+  .prev-mnav a.acct { display: block; }
+}
 .prev-actions { display: flex; align-items: center; gap: 16px; }
 .prev-signin { font-family: var(--font-poppins); font-weight: 700; font-size: 14px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
 .prev-signin:hover { color: var(--teal); }
@@ -295,7 +315,6 @@
 /* ── Small-screen touch-ups ────────────────────────────── */
 @media (max-width: 860px) {
   .prev-c { padding: 0 18px; }
-  .prev-header .wm { display: none; }      /* logo-only header on mobile (avoids crowding the buttons) */
   .prev-section { padding: 30px 0; }
   /* compare table scrolls horizontally instead of squashing the columns */
   .prev-ctable { overflow-x: auto; -webkit-overflow-scrolling: touch; }
