@@ -1,0 +1,46 @@
+/* Trust, legal and accessibility layer of the parents' site.
+   Loaded LAST in layout.tsx (after preview.css, glass.css, night.css) so it can adjust them.
+   Flat surfaces, 16px body, colours from the .prev tokens (they follow Day / Night). */
+
+/* ── Skip link: first thing a keyboard user reaches ── */
+.prev .prev-skip { position: absolute; left: 12px; top: -80px; z-index: 1000; background: #155E51; color: #fff; font-family: var(--font-poppins), sans-serif; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 12px; }
+.prev .prev-skip:focus, .prev .prev-skip:focus-visible { top: 12px; outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #155E51; }
+.prev main:focus { outline: none; }
+
+/* ── Focus ring: dark teal in Day (night.css keeps mint in Night) ── */
+.prev[data-look="day"] :is(button, a, select, input, textarea, summary, [tabindex]):focus-visible { outline-color: #155E51; }
+
+/* ── Password show/hide: 44px tap target (login + signup) ── */
+.prev .prev-pwtoggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--muted); cursor: pointer; border-radius: 10px; }
+
+/* ── Partner / "schools on the guide" marquee: pause button, reduced motion ── */
+.prev .prev-marq.paused .prev-track { animation-play-state: paused; }
+.prev .prev-marqctl { display: flex; justify-content: center; margin-bottom: 14px; }
+.prev .prev-marqctl button { min-height: 44px; min-width: 44px; }
+@media (prefers-reduced-motion: reduce) { .prev .prev-track { animation: none; } }
+
+/* ── Footer links ── */
+.prev .prev-footer .prev-flinks { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.prev .prev-footer .prev-flinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 15px; color: var(--teald); text-decoration: underline; text-underline-offset: 3px; }
+.prev .prev-footer .prev-flinks a:hover { text-decoration-thickness: 2px; }
+.prev-footer .muted { font-size: 15px; }
+
+/* ── Signup consent ── */
+.prev .prev-consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; font-size: 16px; line-height: 1.45; }
+.prev .prev-consent input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: #155E51; }
+.prev .prev-consent a { color: var(--teald); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.prev .prev-consent-err { margin: 6px 0 0 36px; font-size: 15px; font-weight: 700; color: var(--n-err, #A32D2D); }
+
+/* ── Legal pages (privacy, terms, cookies) ── */
+.prev .prev-legal { max-width: 760px; margin: 0 auto; padding: 30px 24px 20px; font-size: 16px; line-height: 1.65; }
+.prev .prev-legal h1 { font-family: var(--font-poppins), sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; margin: 0 0 6px; }
+.prev .prev-legal h2 { font-family: var(--font-poppins), sans-serif; font-weight: 700; font-size: 22px; line-height: 1.3; margin: 30px 0 8px; }
+.prev .prev-legal p, .prev .prev-legal li { font-size: 16px; }
+.prev .prev-legal ul { padding-left: 22px; margin: 8px 0; }
+.prev .prev-legal li { margin: 4px 0; }
+.prev .prev-legal a { color: var(--teald); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.prev .prev-legal .prev-legal-meta { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+.prev .prev-legal .prev-legal-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 16px; }
+.prev .prev-legal .prev-legal-tbl th, .prev .prev-legal .prev-legal-tbl td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.prev .prev-legal .prev-legal-tbl th { font-weight: 700; }
+.prev .prev-legal .prev-legal-tbl { display: block; overflow-x: auto; }
