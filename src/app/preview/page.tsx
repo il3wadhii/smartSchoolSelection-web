@@ -9,16 +9,9 @@ import { matchesGradeFilter, GradeFilterKey, GRADE_CHIPS } from '@/lib/stages'
 import PartnerMarquee from './components/PartnerMarquee'
 import PrevSchoolCard from './components/PrevSchoolCard'
 import OrbitStage from './components/OrbitStage'
-import PrevFooter from './components/PrevFooter'
 import { Map as MapIcon, ArrowRight, Search, Check } from 'lucide-react'
 
-const H1_WORDS = ['Find', 'the']
-
-const REVIEWS = [
-  { n: 'Noura A.', a: 'Parent in Salmiya', t: 'I compared 6 schools and their fees in one evening. Saved me weeks of phone calls.' },
-  { n: 'Wade W.', a: 'Parent in Hawally', t: 'Seeing open seats per grade was the thing — we found a KG2 spot instantly.' },
-  { n: 'Jenny W.', a: 'Parent in Jabriya', t: 'Clean, friendly and actually free. The map view made location so easy.' },
-]
+const H1_WORDS = ['Find', 'and']
 
 export default function PreviewHome() {
   const [schools, setSchools] = useState<School[]>([])
@@ -93,11 +86,11 @@ export default function PreviewHome() {
               {H1_WORDS.map((w, i) => (
                 <span key={i} className="w" style={{ ['--i' as never]: i }}>{w}&nbsp;</span>
               ))}
-              <span className="w hl" style={{ ['--i' as never]: H1_WORDS.length }}>best school</span>
-              <span className="w" style={{ ['--i' as never]: H1_WORDS.length + 1 }}>&nbsp;in Kuwait</span>
+              <span className="w hl" style={{ ['--i' as never]: H1_WORDS.length }}>compare</span>
+              <span className="w" style={{ ['--i' as never]: H1_WORDS.length + 1 }}>&nbsp;schools in Kuwait</span>
             </h1>
             <p className="prev-show-sub">
-              Every preschool, KG and school — fees, curricula, live seats and real parent reviews. In one place.
+              Preschools, KGs and schools — fees, curricula, seats and parent reviews. In one place.
             </p>
 
             <div className="prev-hero-search">
@@ -139,7 +132,7 @@ export default function PreviewHome() {
             </Link>
             <Link href="#schools" className="prev-tool">
               <h3>Fees and seats</h3>
-              <p>Real annual fees for each grade and the places open right now, kept up to date by the schools.</p>
+              <p>Annual fees for each grade and the places open right now, shown to signed-in parents and kept up to date by the schools.</p>
             </Link>
           </div>
         </div>
@@ -149,7 +142,7 @@ export default function PreviewHome() {
       <section className="prev-section" id="schools">
         <div className="prev-c">
           <h2 className="prev-h2">Find <span className="u">your school</span></h2>
-          <p className="prev-sub">Every private school in Kuwait. Use the search above to narrow the list.</p>
+          <p className="prev-sub">The private schools on the guide. Use the search above to narrow the list.</p>
           {loading ? (
             <div className="prev-spinner" />
           ) : (
@@ -191,32 +184,14 @@ export default function PreviewHome() {
         </div>
       </section>
 
-      {/* ── Parent reviews ───────────────────────────────── */}
-      <section className="prev-section">
-        <div className="prev-c">
-          <h2 className="prev-h2">What <span className="u">parents say</span></h2>
-          <div className="prev-reviews">
-            <blockquote className="lead">
-              <p>“{REVIEWS[0].t}”</p>
-              <footer>{REVIEWS[0].n} · {REVIEWS[0].a}</footer>
-            </blockquote>
-            <div className="rest">
-              {REVIEWS.slice(1).map((r) => (
-                <blockquote key={r.n}>
-                  <p>“{r.t}”</p>
-                  <footer>{r.n} · {r.a}</footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* The three hard-coded parent quotes that were here (names with no source) were removed:
+          they were not tied to real reviews. Real ratings are shown on each school page. */}
 
-      {/* ── Partner schools (real logos) ─────────────────── */}
+      {/* ── Schools on the guide (logos) ─────────────────── */}
       <section className="prev-section">
         <div className="prev-c">
-          <h2 className="prev-h2">Our <span className="u">partner schools</span></h2>
-          <p className="prev-sub">{totals?.schools ?? 39} schools keep their fees and seats up to date with us.</p>
+          <h2 className="prev-h2">Schools <span className="u">on the guide</span></h2>
+          <p className="prev-sub">{totals?.schools ?? 39} schools are listed. Logos belong to the schools; being listed here does not mean a partnership or an endorsement.</p>
         </div>
         {!loading && <PartnerMarquee schools={schools} />}
       </section>
@@ -233,9 +208,6 @@ export default function PreviewHome() {
           </div>
         </div>
       </section>
-
-      {/* Footer lives on the home page only */}
-      <PrevFooter />
     </>
   )
 }
