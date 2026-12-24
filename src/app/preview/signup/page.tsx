@@ -10,10 +10,13 @@ import { Eye, EyeOff, Sparkles } from 'lucide-react'
 function SignupInner() {
   const [form, setForm] = useState({ name: '', lastName: '', email: '', phone: '', gender: '', password: '', confirmPassword: '' })
   const [show, setShow] = useState(false)
+  const [agreed, setAgreed] = useState(false)
+  const [consentErr, setConsentErr] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const firstRef = useRef<HTMLInputElement>(null)
+  const consentRef = useRef<HTMLInputElement>(null)
 
   const router = useRouter()
   const sp = useSearchParams()
@@ -39,10 +42,17 @@ function SignupInner() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setConsentErr('')
+    // Phone and gender stay required: the API (authRoutes.js POST /register) rejects a sign-up without them.
     if (!form.name || !form.lastName || !form.email || !form.phone || !form.gender || !form.password) {
       setError('Please fill in every field, then try again.'); firstRef.current?.focus(); return
     }
     if (form.password !== form.confirmPassword) { setError('The two passwords do not match. Re-enter them.'); return }
+    if (!agreed) {
+      setConsentErr('Please tick the box to agree to the Terms and the Privacy Policy before you create your account.')
+      consentRef.current?.focus()
+      return
+    }
     setLoading(true)
     try {
       const res = await authAPI.register({ name: form.name, lastName: form.lastName, email: form.email, phone: form.phone, gender: form.gender, password: form.password })
@@ -97,14 +107,33 @@ function SignupInner() {
             </div>
             <label className="prev-flabel" htmlFor="su-password" style={{ marginTop: 14 }}>Password</label>
             <div style={{ position: 'relative' }}>
-              <input id="su-password" name="new-password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="new-password" aria-describedby="su-pw-hint" value={form.password} onChange={set('password')} style={{ paddingRight: 42 }} />
-              <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer' }}>
+              <input id="su-password" name="new-password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="new-password" aria-describedby="su-pw-hint" value={form.password} onChange={set('password')} style={{ paddingRight: 50 }} />
+              <button type="button" className="prev-pwtoggle" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'}>
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             <p id="su-pw-hint" style={{ fontSize: 12, color: 'var(--muted)', margin: '5px 0 0' }}>Min 6 characters with an upper, lower &amp; a number.</p>
             <label className="prev-flabel" htmlFor="su-confirm" style={{ marginTop: 14 }}>Confirm password</label>
             <input id="su-confirm" name="confirm-password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="new-password" value={form.confirmPassword} onChange={set('confirmPassword')} />
+
+            <div className="prev-consent">
+              <input
+                ref={consentRef}
+                id="su-consent"
+                name="consent"
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setConsentErr('') }}
+                aria-required="true"
+                aria-invalid={!!consentErr}
+                aria-describedby={consentErr ? 'su-consent-err' : undefined}
+              />
+              <label htmlFor="su-consent">
+                I agree to the <Link href="/preview/terms" target="_blank" rel="noopener">Terms of use</Link> and
+                have read the <Link href="/preview/privacy" target="_blank" rel="noopener">Privacy Policy</Link>.
+              </label>
+            </div>
+            {consentErr && <p id="su-consent-err" className="prev-consent-err" role="alert">{consentErr}</p>}
 
             <button type="submit" className="btnO" disabled={loading} style={{ width: '100%', justifyContent: 'center', marginTop: 18 }}>
               {loading ? 'Creating account…' : 'Create account'}
