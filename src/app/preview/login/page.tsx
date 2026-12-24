@@ -65,8 +65,8 @@ function LoginInner() {
 
             <label className="prev-flabel" htmlFor="login-password" style={{ marginTop: 14 }}>Password</label>
             <div style={{ position: 'relative' }}>
-              <input id="login-password" name="password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password…" style={{ paddingRight: 42 }} aria-invalid={!!error && !password} />
-              <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer' }}>
+              <input id="login-password" name="password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password…" style={{ paddingRight: 50 }} aria-invalid={!!error && !password} />
+              <button type="button" className="prev-pwtoggle" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'}>
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
