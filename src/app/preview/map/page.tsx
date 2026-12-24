@@ -83,29 +83,19 @@ export default function PreviewMap() {
     [schools, grade, search, seatsOnly]
   )
 
-  // Locate me: precise GPS first, then approximate IP location (works on phones
-  // over http and when the OS can't return a fix).
-  const flash = (m: string) => { setLocMsg(m); setTimeout(() => setLocMsg(''), 4000) }
-  const locateByIP = async (): Promise<boolean> => {
-    try {
-      const res = await fetch('https://ipwho.is/')
-      const data = await res.json()
-      if (data && data.success !== false && typeof data.latitude === 'number') {
-        setUserLocation({ lat: data.latitude, lng: data.longitude })
-        flash(`Approximate location set${data.city ? ` · ${data.city}` : ''}`)
-        return true
-      }
-    } catch { /* handled by caller */ }
-    return false
-  }
+  // Locate me: only after a click, and only with the browser's own location
+  // (the browser asks the visitor for permission). The position stays in this
+  // page — it is never sent to us or to any other service. The old fallback
+  // that looked up an approximate position through a third-party IP service
+  // (ipwho.is) was removed for privacy.
+  const flash = (m: string) => { setLocMsg(m); setTimeout(() => setLocMsg(''), 6000) }
   const handleLocate = () => {
-    setLocating(true)
-    const fallback = async () => { const ok = await locateByIP(); setLocating(false); if (!ok) flash('Couldn’t get your location') }
     const canGps = typeof navigator !== 'undefined' && 'geolocation' in navigator && window.isSecureContext
-    if (!canGps) { fallback(); return }
+    if (!canGps) { flash('Your browser cannot share its location on this page.'); return }
+    setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => { setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); flash('Showing your location') },
-      () => { fallback() },
+      () => { setLocating(false); flash('Couldn’t get your location. Allow location access in your browser and try again.') },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
     )
   }
@@ -166,7 +156,7 @@ export default function PreviewMap() {
           </div>
 
           <div className="prev-mapwrap">
-            {locMsg && <div className="prev-locmsg">{locMsg}</div>}
+            {locMsg && <div className="prev-locmsg" role="status">{locMsg}</div>}
             {!loading && (
               <SchoolMap
                 schools={filtered}
