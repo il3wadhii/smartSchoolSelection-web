@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { Instagram, Facebook, Twitter } from 'lucide-react'
 
+// Social icons removed: their links were "#" placeholders. Add them back only with real addresses.
 export default function PrevFooter() {
   return (
     <footer className="prev-footer">
@@ -13,11 +13,12 @@ export default function PrevFooter() {
           <span className="wm" style={{ fontSize: 15 }}>Smart School Selection</span>
         </Link>
         <span className="muted">© 2026 Smart School Selection · Kuwait</span>
-        <div className="prev-soc">
-          <a href="#" aria-label="Instagram"><Instagram size={17} /></a>
-          <a href="#" aria-label="Facebook"><Facebook size={17} /></a>
-          <a href="#" aria-label="Twitter"><Twitter size={17} /></a>
-        </div>
+        <nav className="prev-flinks" aria-label="Legal and contact">
+          <Link href="/preview/privacy">Privacy</Link>
+          <Link href="/preview/terms">Terms</Link>
+          <Link href="/preview/cookies">Cookies</Link>
+          <Link href="/preview/privacy#contact">Contact</Link>
+        </nav>
       </div>
     </footer>
   )
