@@ -56,6 +56,8 @@ export default function PreviewSchoolDetail() {
   const [tab, setTab] = useState<TabKey>('info')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [picFailed, setPicFailed] = useState(false)
+  // Google Maps loads only after the parent asks for it (Google may set cookies).
+  const [showGmap, setShowGmap] = useState(false)
   const seatAlerts = useSeatAlerts(isAuthenticated)
   const kids = useChildren(isAuthenticated)
 
@@ -201,14 +203,23 @@ export default function PreviewSchoolDetail() {
           hasCoords ? (
             <div className="prev-card" style={{ padding: 0, overflow: 'hidden' }}>
               <div className="prev-mapwrap" style={{ height: 380 }}>
-                <iframe
-                  title={`Map of ${school.schoolName}`}
-                  src={`https://www.google.com/maps?q=${lat},${lng}&z=15&hl=en&output=embed`}
-                  style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+                {showGmap ? (
+                  <iframe
+                    title={`Map of ${school.schoolName}`}
+                    src={`https://www.google.com/maps?q=${lat},${lng}&z=15&hl=en&output=embed`}
+                    style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, textAlign: 'center' }}>
+                    <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={() => setShowGmap(true)}>
+                      <MapPin size={16} aria-hidden="true" /> Show Google map
+                    </button>
+                    <p style={{ margin: 0, fontSize: 16, color: 'var(--muted)' }}>Loads Google Maps; Google may set cookies.</p>
+                  </div>
+                )}
               </div>
               <div className="prev-locfoot">
                 <div className="addr"><span className="k">Address</span><span className="v">{school.address || '—'}</span></div>
