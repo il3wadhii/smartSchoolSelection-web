@@ -53,7 +53,7 @@ function LoginInner() {
         <div style={{ textAlign: 'center', marginBottom: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png?v=2" alt="Smart School Selection" width={56} height={56} fetchPriority="high" style={{ width: 56, height: 56, borderRadius: 14, margin: '0 auto 12px' }} />
-          <h1 className="prev-h2" style={{ margin: 0 }}>Welcome <span className="u">back</span></h1>
+          <h1 className="prev-h2" style={{ margin: 0 }}>Sign in</h1>
           <p className="prev-sub" style={{ margin: '6px auto 0' }}>Sign in to see fees, live seats and save your shortlist.</p>
         </div>
 
@@ -76,7 +76,7 @@ function LoginInner() {
             </button>
           </form>
 
-          <p style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--muted)', marginTop: 16 }}>
+          <p style={{ textAlign: 'center', fontSize: 16, color: 'var(--muted)', marginTop: 16 }}>
             New here? <Link href={signupHref} style={{ color: 'var(--teal)', fontWeight: 700 }}>Create a free account</Link>
           </p>
         </div>
