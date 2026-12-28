@@ -178,34 +178,7 @@ export default function PreviewHome() {
         </div>
       </section>
 
-      {/* ── Why choose us ────────────────────────────────── */}
-      <section className="prev-section" id="about">
-        <div className="prev-c">
-          <h2 className="prev-h2">Why choose <span className="u">Smart School?</span></h2>
-          <div className="prev-bento">
-            <div className="prev-bimg">
-              <svg width="100%" viewBox="0 0 260 200" aria-hidden="true" style={{ position: 'absolute', bottom: 0 }}>
-                <text x="44" y="70" fill="#CFEFE6" fontFamily="Poppins" fontWeight="800" fontSize="22">123</text>
-                <text x="178" y="62" fill="#9FE1CB" fontFamily="Poppins" fontWeight="800" fontSize="20">ABC</text>
-                <ellipse cx="130" cy="184" rx="76" ry="10" fill="#14705F" />
-                <rect x="74" y="166" width="112" height="18" rx="4" fill="#F4961E" />
-                <rect x="84" y="150" width="92" height="18" rx="4" fill="#fff" />
-                <rect x="79" y="134" width="102" height="18" rx="4" fill="#E24B4A" />
-                <path d="M130 102 L172 118 L130 134 L88 118 Z" fill="#20303C" />
-                <circle cx="130" cy="118" r="4" fill="#F4961E" />
-                <line x1="172" y1="118" x2="172" y2="136" stroke="#F4961E" strokeWidth="2.5" /><circle cx="172" cy="138" r="4" fill="#F4961E" />
-                <path d="M214 100 a9 9 0 0 1 9 9 c0 7 -9 16 -9 16 c0 0 -9 -9 -9 -16 a9 9 0 0 1 9 -9 z" fill="#F4961E" /><circle cx="214" cy="109" r="3.5" fill="#fff" />
-              </svg>
-            </div>
-            <div className="prev-bstat" style={{ background: 'var(--orange)', color: '#3a2305' }}><b>{totals?.schools ?? 39}</b><span>schools listed</span></div>
-            <div className="prev-bstat" style={{ background: 'var(--teald)' }}><b>Free for parents</b><span>see fees and open seats with a free account</span></div>
-            <div className="prev-bstat" style={{ background: 'var(--teald)', gridColumn: 'span 2' }}><b>Live</b><span>seats &amp; fees, updated by the schools themselves</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* The three hard-coded parent quotes that were here (names with no source) were removed:
-          they were not tied to real reviews. Real ratings are shown on each school page. */}
+      {/* "Why choose Smart School" and "What parents say" go here later: the owner will fill them. */}
 
       {/* ── Schools on the guide (logos) ─────────────────── */}
       <section className="prev-section">
