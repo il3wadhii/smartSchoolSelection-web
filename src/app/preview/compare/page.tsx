@@ -182,7 +182,7 @@ export default function PreviewCompare() {
               </div>
 
               {[
-                { k: `Fees (${grade})`, r: (s: ComparisonSchool) => { const f = feeFor(s); if (f === null) return '—'; const t = kwd(f); return bestFee !== null && f === bestFee ? <Good>{t}</Good> : t } },
+                { k: `Fees (${grade}) · a year`, r: (s: ComparisonSchool) => { const f = feeFor(s); if (f === null) return '—'; const t = kwd(f); return bestFee !== null && f === bestFee ? <Good>{t}</Good> : t } },
                 { k: `Seats (${grade})`, r: (s: ComparisonSchool) => { const v = seatsFor(s); if (v === null) return '—'; if (v === 0) return <span style={{ color: 'var(--oranged)' }}>Full</span>; return bestSeats !== null && v === bestSeats ? <Good>{v}</Good> : v } },
                 { k: 'Rating', r: (s: ComparisonSchool) => { const v = Number(s.rating?.average) || 0; if (!s.rating?.totalReviews) return '—'; const t = `★ ${v}`; return v === bestRating && v > 0 ? <Good>{t}</Good> : t } },
                 { k: 'Class size', r: (s: ComparisonSchool) => { const n = Number(s.classSize); if (!n) return '—'; return n === bestSize ? <Good>{n}</Good> : n } },
