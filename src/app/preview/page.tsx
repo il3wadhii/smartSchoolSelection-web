@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { readFilters, writeFilters } from './lib/urlState'
 import Link from 'next/link'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
@@ -17,23 +17,26 @@ export default function PreviewHome() {
   const [schools, setSchools] = useState<School[]>([])
   const [totals, setTotals] = useState<{ schools: number; reviews: number } | null>(null)
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setFailed(false)
+    try {
+      const [list, filters] = await Promise.all([schoolsAPI.list(1, 200), schoolsAPI.filters()])
+      if (list.success && list.data) setSchools(list.data.schools || [])
+      else setFailed(true)
+      if (filters.success && filters.data?.totals) setTotals(filters.data.totals)
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const [list, filters] = await Promise.all([schoolsAPI.list(1, 200), schoolsAPI.filters()])
-        if (cancelled) return
-        if (list.success && list.data) setSchools(list.data.schools || [])
-        if (filters.success && filters.data?.totals) setTotals(filters.data.totals)
-      } catch {
-        /* leave empty — prototype */
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    })()
-    return () => { cancelled = true }
-  }, [])
+    load()
+  }, [load])
 
   const [search, setSearch] = useState('')
   const [grade, setGrade] = useState<GradeFilterKey | null>(null)
@@ -51,6 +54,13 @@ export default function PreviewHome() {
   useEffect(() => {
     if (urlReady) writeFilters({ q: search, grade, seats: seatsOnly })
   }, [urlReady, search, grade, seatsOnly])
+
+  // Resets the three filters; the effect above then removes them from the URL.
+  const clearFilters = () => {
+    setSearch('')
+    setGrade(null)
+    setSeatsOnly(false)
+  }
 
   const filtered = useMemo(
     () =>
@@ -109,7 +119,7 @@ export default function PreviewHome() {
                 </button>
               </div>
               <div className="prev-hero-actions">
-                <a href="#schools" className="btnO">Show {loading ? '' : `${filtered.length} `}schools <ArrowRight size={18} /></a>
+                <a href="#schools" className="btnO">Show {loading || failed ? '' : `${filtered.length} `}schools <ArrowRight size={18} /></a>
                 <Link href="/preview/map" className="btnGhost"><MapIcon size={17} /> Explore the map</Link>
               </div>
             </div>
@@ -145,6 +155,16 @@ export default function PreviewHome() {
           <p className="prev-sub">The private schools on the guide. Use the search above to narrow the list.</p>
           {loading ? (
             <div className="prev-spinner" />
+          ) : failed ? (
+            <div role="alert" style={{ textAlign: 'center', padding: '32px 0', fontSize: 16, color: 'var(--ink)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: 16, color: 'var(--ink)' }}>Schools could not be loaded</p>
+              <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={load}>Try again</button>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '32px 0', fontSize: 16, color: 'var(--ink)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: 16, color: 'var(--ink)' }}>No schools match. Clear the filters</p>
+              <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={clearFilters}>Clear the filters</button>
+            </div>
           ) : (
             <>
               <p className="prev-count">
@@ -178,7 +198,7 @@ export default function PreviewHome() {
               </svg>
             </div>
             <div className="prev-bstat" style={{ background: 'var(--orange)', color: '#3a2305' }}><b>{totals?.schools ?? 39}</b><span>schools listed</span></div>
-            <div className="prev-bstat" style={{ background: 'var(--teald)' }}><b>100%</b><span>free for parents</span></div>
+            <div className="prev-bstat" style={{ background: 'var(--teald)' }}><b>Free for parents</b><span>see fees and open seats with a free account</span></div>
             <div className="prev-bstat" style={{ background: 'var(--teald)', gridColumn: 'span 2' }}><b>Live</b><span>seats &amp; fees, updated by the schools themselves</span></div>
           </div>
         </div>
@@ -193,7 +213,7 @@ export default function PreviewHome() {
           <h2 className="prev-h2">Schools <span className="u">on the guide</span></h2>
           <p className="prev-sub">{totals?.schools ?? 39} schools are listed. Logos belong to the schools; being listed here does not mean a partnership or an endorsement.</p>
         </div>
-        {!loading && <PartnerMarquee schools={schools} />}
+        {!loading && !failed && <PartnerMarquee schools={schools} />}
       </section>
 
       {/* ── CTA ──────────────────────────────────────────── */}
@@ -204,7 +224,7 @@ export default function PreviewHome() {
               <h2>Ready to find <span className="o">the right school?</span></h2>
               <p>Free for parents, kept up to date by the schools.</p>
             </div>
-            <Link href="#schools" className="btnO">Browse the schools <ArrowRight size={18} /></Link>
+            <Link href="#schools" className="btnT">Browse the schools <ArrowRight size={18} /></Link>
           </div>
         </div>
       </section>
