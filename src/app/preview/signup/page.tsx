@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { authAPI } from '@/lib/api'
 import { useAuth } from '@/contexts/AuthContext'
-import { Eye, EyeOff, Sparkles } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 
 function SignupInner() {
   const [form, setForm] = useState({ name: '', lastName: '', email: '', phone: '', gender: '', password: '', confirmPassword: '' })
@@ -83,9 +83,7 @@ function SignupInner() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png?v=2" alt="Smart School Selection" width={56} height={56} fetchPriority="high" style={{ width: 56, height: 56, borderRadius: 14, margin: '0 auto 12px' }} />
           <h1 className="prev-h2" style={{ margin: 0 }}>Create your <span className="u">free account</span></h1>
-          <p style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--oranged)', background: 'var(--otint)', padding: '6px 13px', borderRadius: 20, marginTop: 10 }}>
-            <Sparkles size={15} /> Unlock fees &amp; live seat availability
-          </p>
+          <p style={{ fontSize: 16, color: 'var(--ink)', margin: '10px 0 0' }}>Free account: see fees and open seats</p>
         </div>
 
         <div className="prev-authcard">
@@ -112,7 +110,7 @@ function SignupInner() {
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <p id="su-pw-hint" style={{ fontSize: 12, color: 'var(--muted)', margin: '5px 0 0' }}>Min 6 characters with an upper, lower &amp; a number.</p>
+            <p id="su-pw-hint" style={{ fontSize: 16, color: 'var(--muted)', margin: '5px 0 0' }}>Min 6 characters with an upper, lower &amp; a number.</p>
             <label className="prev-flabel" htmlFor="su-confirm" style={{ marginTop: 14 }}>Confirm password</label>
             <input id="su-confirm" name="confirm-password" className="prev-input" type={show ? 'text' : 'password'} autoComplete="new-password" value={form.confirmPassword} onChange={set('confirmPassword')} />
 
@@ -140,7 +138,7 @@ function SignupInner() {
             </button>
           </form>
 
-          <p style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--muted)', marginTop: 16 }}>
+          <p style={{ textAlign: 'center', fontSize: 16, color: 'var(--muted)', marginTop: 16 }}>
             Already have an account? <Link href={loginHref} style={{ color: 'var(--teal)', fontWeight: 700 }}>Log in</Link>
           </p>
         </div>
