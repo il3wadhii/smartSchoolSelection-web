@@ -11,6 +11,7 @@ import SaveHeart from '../../components/SaveHeart'
 import CostCalculator from '../../components/CostCalculator'
 import NotifyMe from '../../components/NotifyMe'
 import { toCostInfo } from '../../lib/family'
+import { kwd } from '../../lib/cost'
 import { useChildren } from '../../lib/children'
 import { normGrade, useSeatAlerts } from '../../lib/seatAlerts'
 import { useAuth } from '@/contexts/AuthContext'
@@ -28,7 +29,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'reviews', label: 'Reviews' },
 ]
 
-const fmtKD = new Intl.NumberFormat('en-KW', { maximumFractionDigits: 0 })
 const fmtDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function initials(name: string) {
@@ -146,11 +146,11 @@ export default function PreviewSchoolDetail() {
           </div>
         </div>
 
-        {/* Action buttons */}
+        {/* Action buttons: teal / ink only. Orange is kept for the one main action (Add this child). */}
         <div className="prev-dactions">
           {phone && <a href={`tel:${phone}`} className="prev-dbtn t"><Phone size={17} /> Call</a>}
           {url && <a href={url} target="_blank" rel="noopener noreferrer" className="prev-dbtn n"><Globe size={17} /> Website</a>}
-          <Link href="/preview/compare" className="prev-dbtn o"><Scale size={17} /> Compare</Link>
+          <Link href="/preview/compare" className="prev-dbtn t"><Scale size={17} /> Compare</Link>
         </div>
 
         {/* Stage chips (brand signature) */}
@@ -261,18 +261,18 @@ export default function PreviewSchoolDetail() {
                       <button type="button" className="prev-acchead" aria-expanded={isOpen} aria-controls={`acc-${g.key}`} onClick={() => setOpen((o) => ({ ...o, [g.key]: !o[g.key] }))}>
                         <span className="prev-acctitle">{g.label}<span className="prev-accsub">{g.rows.length} grade{g.rows.length === 1 ? '' : 's'}</span></span>
                         <span className="prev-accright">
-                          {g.feeFrom !== null && <span>from {fmtKD.format(g.feeFrom)} KWD</span>}
+                          {g.feeFrom !== null && <span>from {kwd(g.feeFrom)} a year</span>}
                           {g.seatsTotal !== null && <span className="seats">{g.seatsTotal} seats</span>}
                           <ChevronDown size={18} className={isOpen ? 'rot' : ''} />
                         </span>
                       </button>
                       {isOpen && (
                         <div className="prev-accbody" id={`acc-${g.key}`}>
-                          <div className="prev-gradehead"><span>Grade</span><span>Fees</span><span>Open seats</span></div>
+                          <div className="prev-gradehead"><span>Grade</span><span>Fees a year</span><span>Open seats</span></div>
                           {g.rows.map((r) => (
                             <div key={r.grade} className="prev-graderow">
                               <span className="g">{r.grade}</span>
-                              <span className="f">{r.fees !== null ? `${fmtKD.format(r.fees)} KWD` : '—'}</span>
+                              <span className="f">{r.fees !== null ? kwd(r.fees) : '—'}</span>
                               <div className="s">
                                 {r.seats === null ? '—' : r.seats > 0 ? <span className="ok">{r.seats} open</span> : <span className="full">Full</span>}
                                 {isAuthenticated && (r.seats === null || r.seats === 0) && normGrade(r.grade) && (
