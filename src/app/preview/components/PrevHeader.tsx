@@ -25,7 +25,6 @@ export default function PrevHeader() {
     ['/preview/compare', 'Compare'],
     ['/preview/saved', 'Saved'],
     ['/preview/family', 'My family'],
-    ['/preview#about', 'About'],
   ] as const
 
   return (
