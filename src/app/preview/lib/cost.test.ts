@@ -51,6 +51,8 @@ assert.equal(t.rows[0].cost, null);
 assert.equal(t.noFees, 1);
 assert.equal(t.complete, false);
 // the page shows '—' for a missing cost, never '0.000'
-assert.equal(num(t.rows[0].cost?.perYear), '—');
+// (read through a typed helper: after the null check above, tsc narrows cost to never)
+const perYearShown = (row: { cost: { perYear: number } | null }): string => num(row.cost?.perYear);
+assert.equal(perYearShown(t.rows[0]), '—');
 
 console.log('cost.test: all passed');
