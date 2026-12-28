@@ -255,6 +255,7 @@
 .prev[data-look] .prev-lp .rateB svg { color: var(--n-amber); }
 .prev[data-look] .prev-lp .seatB { color: var(--n-mint); border-color: rgba(var(--n-mint-rgb),.55); }
 .prev[data-look] .prev-lp .base { margin-top: 0; padding: 20px; }
+.prev[data-look] .prev-lp .bar { display: none; }
 .prev[data-look] .prev-lp .nm { margin: 0; padding-right: 46px; font-weight: 700; font-size: 20px; line-height: 1.25; letter-spacing: -.015em; color: var(--n-hi); }
 .prev[data-look] .prev-lp .meta { margin-top: 5px; font-size: 13.5px; gap: 6px; color: var(--n-soft); }
 .prev[data-look] .prev-lp .meta svg { color: var(--n-mint-ic); flex-shrink: 0; }
@@ -262,7 +263,7 @@
 .prev[data-look] .prev-lp .tg { height: 26px; padding: 0 9px; font-size: 11.5px; color: var(--n-tg-fg); background: var(--n-tg-bg); border: 1px solid rgba(var(--n-o),.16); }
 .prev[data-look] .prev-lp .tg i { box-shadow: var(--n-dot-glow); }
 /* "View school" becomes the round mint arrow beside the name (the text stays for screen readers) */
-.prev[data-look] .prev-lp .view { position: absolute; right: 20px; top: 28px; width: 36px; height: 36px; border-radius: 50%; justify-content: center; gap: 0; font-size: 0; background: var(--n-mint-fill); color: var(--n-mint-ink); box-shadow: 0 0 18px rgba(63,224,181,.45); }
+.prev[data-look] .prev-lp .view { position: absolute; right: 20px; top: 14px; width: 36px; height: 36px; border-radius: 50%; justify-content: center; gap: 0; font-size: 0; background: var(--n-mint-fill); color: var(--n-mint-ink); box-shadow: 0 0 18px rgba(63,224,181,.45); }
 
 /* ── School page ── */
 /* the picture (or the school's initial) is a block of its own at the top, edge to
