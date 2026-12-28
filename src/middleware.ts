@@ -15,8 +15,9 @@ export async function middleware(request: NextRequest) {
   const isSoonLink = pathname === '/preview/soon' || pathname.startsWith('/preview/soon/')
 
   if (!letIn || isSoonLink) {
-    // /preview/soon is the link in the code e-mail: gate page if not in, site if already in.
-    const target = new URL(letIn ? '/preview' : '/gate', request.url)
+    // /preview/soon is the old link in the code e-mail: code step of the gate page if not in
+    // (#code is kept in the redirect), site if already in. The mail now links to /gate#code directly.
+    const target = new URL(letIn ? '/preview' : isSoonLink ? '/gate#code' : '/gate', request.url)
     const res = NextResponse.redirect(target)
     res.headers.set('Cache-Control', 'no-store')
     return res
