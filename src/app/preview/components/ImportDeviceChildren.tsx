@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { ImportItem } from '@/lib/childrenApi'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Child, GRADE_ORDER, normalizeGrade } from '../lib/cost'
 import { MONTH_NAMES, joinBirth, yearLabel, yearOptions } from '../lib/children'
 import { sanitizeOn } from '../lib/family'
@@ -25,9 +26,26 @@ interface Props {
 
 interface Entry { nick: string; month: string; year: string }
 const EMPTY: Entry = { nick: '', month: '', year: '' }
-const nf = new Intl.NumberFormat('en-GB')
+
+// Renders "text <tag>inner</tag> text": the translator keeps one whole sentence, the tag marks the styled part.
+function rich(s: string, tags: Record<string, (inner: string) => React.ReactNode>): React.ReactNode[] {
+  const out: React.ReactNode[] = []
+  const re = /<(\w+)>(.*?)<\/\1>/g
+  let last = 0
+  let i = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(s))) {
+    if (m.index > last) out.push(s.slice(last, m.index))
+    const f = tags[m[1]]
+    out.push(<Fragment key={i++}>{f ? f(m[2]) : m[2]}</Fragment>)
+    last = m.index + m[0].length
+  }
+  if (last < s.length) out.push(s.slice(last))
+  return out
+}
 
 export default function ImportDeviceChildren({ device, room, max, onImport, onSnooze, onDelete }: Props) {
+  const { t, n: fmt } = useI18n()
   const uid = useId()
   const list = device.slice(0, Math.max(room, 0))
   const [step, setStep] = useState<'ask' | 'form'>('ask')
@@ -43,16 +61,16 @@ export default function ImportDeviceChildren({ device, room, max, onImport, onSn
 
   useEffect(() => { if (confirmDel) keepRef.current?.focus() }, [confirmDel])
 
-  const n = device.length
-  const intro = `We found ${nf.format(n)} ${n === 1 ? 'child' : 'children'} saved on this device. Add ${n === 1 ? 'it' : 'them'} to your account?`
-  const limit = n > room && room > 0
-    ? `An account can hold up to ${nf.format(max)} children, so only ${nf.format(room)} of these can be added now. The rest stay on this device.`
-    : `An account can hold up to ${nf.format(max)} children.`
+  const count = device.length
+  const intro = t('import.intro', { count })
+  const limit = count > room && room > 0
+    ? t('import.limitPartial', { max: fmt(max), room: fmt(room) })
+    : t('import.limit', { max: fmt(max) })
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (busy) return
-    if (list.some((c) => { const en = entryOf(c.id); return !!en.month !== !!en.year })) { setErr('For each child, choose both month and year, or leave both empty.'); return }
+    if (list.some((c) => { const en = entryOf(c.id); return !!en.month !== !!en.year })) { setErr(t('import.errMonthYear')); return }
     setErr(''); setBusy(true)
     const items: ImportItem[] = list.map((c) => {
       const en = entryOf(c.id)
@@ -72,31 +90,31 @@ export default function ImportDeviceChildren({ device, room, max, onImport, onSn
         ...(Object.keys(extras).length ? { extras } : {}),
       }
     })
-    const r = await onImport(items)
+    const r = await onImport(items) // r.message is composed by the family page / children API: left as received
     setBusy(false)
     if (!r.ok) setErr(r.message)
   }
 
   const deleteBlock = confirmDel && (
     <div className="prev-ch-confirm" role="alert">
-      <p>Delete {nf.format(n)} {n === 1 ? 'child' : 'children'} saved on this device? This cannot be undone. Nothing on your account changes.</p>
+      <p>{t('import.deleteConfirm', { count })}</p>
       <div className="prev-ch-actions" style={{ marginTop: 10 }}>
-        <button type="button" className="prev-ch-danger" onClick={() => { setConfirmDel(false); onDelete() }}>Delete</button>
-        <button type="button" className="prev-ch-ghost" ref={keepRef} onClick={() => setConfirmDel(false)}>Keep</button>
+        <button type="button" className="prev-ch-danger" onClick={() => { setConfirmDel(false); onDelete() }}>{t('import.delete')}</button>
+        <button type="button" className="prev-ch-ghost" ref={keepRef} onClick={() => setConfirmDel(false)}>{t('import.keep')}</button>
       </div>
     </div>
   )
 
   const deleteBtn = (
-    <button type="button" className="prev-ch-ghost" aria-expanded={confirmDel} disabled={busy} onClick={() => setConfirmDel(true)}>Delete from this device</button>
+    <button type="button" className="prev-ch-ghost" aria-expanded={confirmDel} disabled={busy} onClick={() => setConfirmDel(true)}>{t('import.deleteFromDevice')}</button>
   )
 
   if (room <= 0) {
     return (
       <div className="prev-card prev-ch prev-ch-import" role="note">
-        <p>{intro} Your account already has the most children it can hold ({nf.format(max)}), so remove one first.</p>
+        <p>{t('import.full', { count, max: fmt(max) })}</p>
         <div className="prev-ch-actions">
-          <button type="button" className="prev-ch-ghost" onClick={onSnooze}>Not now</button>
+          <button type="button" className="prev-ch-ghost" onClick={onSnooze}>{t('import.notNow')}</button>
           {deleteBtn}
         </div>
         {deleteBlock}
@@ -111,35 +129,35 @@ export default function ImportDeviceChildren({ device, room, max, onImport, onSn
       {step === 'ask' ? (
         <>
           <div className="prev-ch-actions">
-            <button type="button" className="btnT" onClick={() => setStep('form')}>Add to account</button>
-            <button type="button" className="prev-ch-ghost" onClick={onSnooze}>Not now</button>
+            <button type="button" className="btnT" onClick={() => setStep('form')}>{t('import.addToAccount')}</button>
+            <button type="button" className="prev-ch-ghost" onClick={onSnooze}>{t('import.notNow')}</button>
             {deleteBtn}
           </div>
           {deleteBlock}
         </>
       ) : (
         <form onSubmit={submit} aria-labelledby={`${uid}-t`} noValidate>
-          <p className="prev-ch-hint" style={{ marginTop: 0 }}>Old names are not copied. Give each child a nickname if you like, and a birth month and year for a suggested grade. We only keep month and year.</p>
+          <p className="prev-ch-hint" style={{ marginTop: 0 }}>{t('import.oldNames')}</p>
           {list.map((c, i) => {
             const en = entryOf(c.id)
             return (
               <fieldset key={c.id} className="prev-ch-import-kid prev-ch-field" style={{ marginBottom: 0 }}>
-                <legend>{`Child ${i + 1} · ${c.grade || 'no grade'}`}</legend>
-                <label htmlFor={`${uid}-n${i}`}>Nickname <span style={{ color: 'var(--muted)', fontWeight: 600 }}>(optional)</span></label>
+                <legend>{t('import.childLegend', { index: i + 1, grade: c.grade || t('import.noGrade') })}</legend>
+                <label htmlFor={`${uid}-n${i}`}>{rich(t('import.nickname'), { m: (x) => <span style={{ color: 'var(--muted)', fontWeight: 600 }}>{x}</span> })}</label>
                 <input id={`${uid}-n${i}`} name={`importNick${i}`} className="prev-input" value={en.nick} maxLength={20}
-                  onChange={(e) => set(c.id, { nick: e.target.value })} placeholder="A first name or nickname…" autoComplete="off" spellCheck={false} />
+                  onChange={(e) => set(c.id, { nick: e.target.value })} placeholder={t('import.nicknamePlaceholder')} autoComplete="off" spellCheck={false} />
                 <div className="prev-ch-row2" style={{ marginTop: 10 }}>
                   <div>
-                    <label htmlFor={`${uid}-m${i}`}>Birth month</label>
+                    <label htmlFor={`${uid}-m${i}`}>{t('import.birthMonth')}</label>
                     <select id={`${uid}-m${i}`} name={`importMonth${i}`} className="prev-select" value={en.month} onChange={(e) => set(c.id, { month: e.target.value })} autoComplete="off">
-                      <option value="">Month…</option>
+                      <option value="">{t('import.monthOption')}</option>
                       {MONTH_NAMES.map((m, k) => <option key={m} value={String(k + 1)}>{m}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label htmlFor={`${uid}-y${i}`}>Birth year</label>
+                    <label htmlFor={`${uid}-y${i}`}>{t('import.birthYear')}</label>
                     <select id={`${uid}-y${i}`} name={`importYear${i}`} className="prev-select" value={en.year} onChange={(e) => set(c.id, { year: e.target.value })} autoComplete="off">
-                      <option value="">Year…</option>
+                      <option value="">{t('import.yearOption')}</option>
                       {years.map((y) => <option key={y} value={y}>{yearLabel(y)}</option>)}
                     </select>
                   </div>
@@ -149,8 +167,8 @@ export default function ImportDeviceChildren({ device, room, max, onImport, onSn
           })}
           {err && <p className="prev-ch-err" role="alert">{err}</p>}
           <div className="prev-ch-actions">
-            <button type="submit" className="btnT" disabled={busy}>{busy ? 'Adding…' : 'Add to account'}</button>
-            <button type="button" className="prev-ch-ghost" onClick={onSnooze} disabled={busy}>Not now</button>
+            <button type="submit" className="btnT" disabled={busy}>{busy ? t('import.adding') : t('import.addToAccount')}</button>
+            <button type="button" className="prev-ch-ghost" onClick={onSnooze} disabled={busy}>{t('import.notNow')}</button>
             {deleteBtn}
           </div>
           {deleteBlock}
