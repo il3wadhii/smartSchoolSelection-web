@@ -4,13 +4,16 @@ import './preview.css'
 import './glass.css'
 import './night.css'
 import './trust.css'
-import './rtl.css' // Arabic layer: must stay LAST (it overrides the four files above, only under dir="rtl")
+import './rtl.css' // Arabic (right-to-left) layer: must stay LAST
 import PrevPortalBar from './components/PrevPortalBar'
 import PrevHeader from './components/PrevHeader'
 import PrevFooter from './components/PrevFooter'
 import PrevAssistant from './components/PrevAssistant'
+import PrevSkip from './components/PrevSkip'
 import Skyline from './components/Skyline'
 import { THEME_BOOT_SCRIPT } from './lib/look'
+import { ARABIC_ENABLED } from '@/i18n/config'
+import { langBootScript } from '@/lib/i18n'
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -18,14 +21,13 @@ const poppins = Poppins({
   variable: '--font-poppins',
 })
 
-// Arabic face. The owner has not yet chosen between Cairo and IBM Plex Sans Arabic: Cairo for now.
-// preload:false = English visitors never download it; the browser fetches it only when Arabic text is on the page.
+// Arabic face used by rtl.css (var(--font-cairo)). Only fetched when a page really uses Arabic glyphs.
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-cairo',
   display: 'swap',
-  preload: false,
+  preload: ARABIC_ENABLED,
 })
 
 export const metadata: Metadata = {
@@ -37,7 +39,9 @@ export default function PreviewLayout({ children }: { children: React.ReactNode 
     <div className={`prev ${poppins.variable} ${cairo.variable}`} data-look="night" suppressHydrationWarning>
       {/* picks day/night before first paint (saved choice or ?theme=; night by default) */}
       <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-      <a href="#main" className="prev-skip">Skip to main content</a>
+      {/* sets lang + dir on <html> and on this wrapper before first paint (English / ltr when Arabic is off) */}
+      <script dangerouslySetInnerHTML={{ __html: langBootScript(ARABIC_ENABLED) }} />
+      <PrevSkip />
       <Skyline />
       <PrevPortalBar />
       <PrevHeader />
