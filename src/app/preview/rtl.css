@@ -1,0 +1,223 @@
+/* ── Arabic (right-to-left) layer for the parents' site ─────────────────────
+   Every rule is scoped to .prev[dir="rtl"] (engineering sets dir="rtl" and lang="ar"
+   on the .prev wrapper later). No colours, no gradients, no shadows are changed here:
+   Day / Night and the brand colours come from the other files untouched.
+   LOAD ORDER: import this file LAST in layout.tsx, after trust.css (it overrides all four).
+   The only rules that are NOT scoped to rtl are the .prev-lang switch (section 7).
+
+   ARABIC FONT: Cairo. The owner has not yet chosen between Cairo and IBM Plex Sans Arabic;
+   we use Cairo. layout.tsx provides --font-cairo through next/font. Changing the font
+   later = change the one var(--font-cairo) token below (search "FONT").
+   Weights: headings keep their 600-800; body text 400/500. The bold 700 already used on
+   buttons, chips, labels and prices is left as is (hierarchy), see report.
+
+   WHAT FLIPS: layout (flex/grid follow dir by themselves), absolutely placed corners,
+   text-align, paddings/margins/borders that are written left/right, arrows that point
+   the way you read (arrow-left / arrow-right / send).
+   WHAT DOES NOT: logos (img), the school mark svgs, the orbit/skyline art, the map,
+   the partner marquee, phone numbers, digits, prices, compare-table numbers.
+
+   TEXT LENGTH: Arabic is often longer and taller than English. Chips, buttons and tabs
+   use min-height (never a fixed height), allow wrapping, and never clip text. */
+
+/* ── 1. Type ─────────────────────────────────────────────────────────────── */
+.prev[dir="rtl"] {
+  font-family: var(--font-cairo), var(--font-nunito), system-ui, sans-serif; /* FONT */
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+}
+/* One rule beats every hard-coded var(--font-poppins) in preview.css, children.css,
+   glass.css, night.css, trust.css and the inline style on /family (that is why !important).
+   Arabic joins letters: letter-spacing, uppercase and italics are switched off everywhere
+   (.prev-title -1.4px, eyebrows, labels, .prev-clabel, .prev-cost-label, .k ...). */
+.prev[dir="rtl"] *,
+.prev[dir="rtl"] *::before,
+.prev[dir="rtl"] *::after {
+  font-family: var(--font-cairo), var(--font-nunito), system-ui, sans-serif !important; /* FONT */
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-style: normal !important;
+}
+/* the Latin wordmark and its small line are the brand: keep their own font and tracking */
+.prev[dir="rtl"] .prev-brand .wm { font-family: var(--font-poppins), sans-serif !important; direction: ltr; }
+.prev[dir="rtl"] .prev-brand .wm small { letter-spacing: .28em !important; }
+
+/* headings: 1.4 line-height (the Latin values 1.04-1.25 cut Arabic marks) */
+.prev[dir="rtl"] :is(h1, h2, h3, h4, .ff, .prev-title, .prev-h2, .prev-show-h1, .prev-tool h3, .prev-reviews .lead p,
+  .prev-cta h2, .prev-dhead h1, .prev-dhero h1, .prev-card h3, .prev-fcard h3, .prev-alerts h3, .prev-ch-h) {
+  line-height: 1.4;
+}
+.prev[dir="rtl"] .prev-title { font-size: clamp(34px, 5vw, 54px); } /* Arabic runs wider at the same size */
+/* names and one-line labels */
+.prev[dir="rtl"] :is(.prev-scard .nm, .prev-lp .nm, .prev-maplistcard .nm, .prev-chead .nm, .prev-trow b, .prev-note-txt b, .prev-assist-head b) { line-height: 1.4; }
+/* body text: 1.75 */
+.prev[dir="rtl"] :is(p, li, blockquote, td, th, label, legend, small, .prev-about p, .prev-revitem p, .prev-lead,
+  .prev-sub, .prev-fcard p, .prev-testi p, .prev-note-txt p, .prev-assist-intro p, .bubble) { line-height: 1.75; }
+.prev[dir="rtl"] :is(.btnT, .btnO, .btnGhost, .prev-chip, .prev-dtab, .prev-dbtn, .prev-dirbtn, .prev-notify) { line-height: 1.5; }
+
+/* size floor: small Latin sizes (10.5-15px) become 16px for Arabic. 16px is the minimum,
+   body is 17px. Check on a 390px phone: the places most at risk are .prev-dstages (5 columns),
+   .prev-lp .tg tags and the assistant table. */
+.prev[dir="rtl"] :is(
+  .prev-eyebrow, .prev-mini small, .prev-fstat small, .prev-logocard span, .prev-fcard p,
+  .prev-scard .meta, .prev-rate, .prev-seatbadge, .prev-sd, .prev-testi p, .prev-trow b, .prev-trow small,
+  .prev-fact span, .prev-feerow b, .prev-feerow .sm, .prev-acctitle, .prev-accsub, .prev-accright,
+  .prev-accright .seats, .prev-gradehead, .prev-graderow, .prev-dhead .dmeta, .prev-dhero .area,
+  .prev-dhero .rate, .prev-dstages span, .prev-about p, .prev-kv .k, .prev-kv .v, .prev-locfoot .addr .k,
+  .prev-locfoot .addr .v, .prev-contact .lbl, .prev-contact .val, .prev-revsum .cnt, .prev-revitem .who,
+  .prev-revitem p, .prev-revitem .date, .prev-lp .meta, .prev-lp .tg, .prev-lp .view, .prev-lp :is(.rateB, .seatB),
+  .prev-maplistcard .nm, .prev-maplistcard .meta, .prev-locmsg, .prev-select, .prev-clabel, .prev-ccell,
+  .prev-chead .nm, .prev-clearall, .prev-note-txt b, .prev-note-txt p, .prev-flabel, .prev-autherr,
+  .prev-portalbar .lbl, .prev-portalbar .ptab, .prev-nav, .prev-signin, .prev-theme, .prev-mnav a,
+  .prev-cost-lead, .prev-cost-label, .prev-cost-grades .prev-chip.sm, .prev-cost-line, .prev-cost-line .l small,
+  .prev-cost-none, .prev-cost-total b, .prev-cost-total small, .prev-cost-total .n i, .prev-cost-pills span,
+  .prev-kid-name, .prev-kid-school, .prev-kid-cost small, .prev-kid-opt, .prev-kid-sib, .prev-kid-note,
+  .prev-kid-confirm, .prev-kid-confirm button, .prev-fam-add label, .prev-fam-total .k, .prev-fam-total .n i,
+  .prev-fam-total .sub, .prev-fam-total .tags span, .prev-fc-pick label, .prev-fc-table, .prev-fc-table th,
+  .prev-fc-table td .v.na, .prev-fc-verdict, .prev-fam-link p, .prev-notify, .prev-notify-note, .prev-alerts > p,
+  .prev-alert .tx a, .prev-alert .tx small, .prev-alert .act button, .prev-assist-head small, .prev-assist-intro p,
+  .prev-assist-intro .sugg, .prev-assist-row .bubble, .prev-assist-table table, .prev-assist-table th,
+  .prev-assist-table .sub, .prev-assist-err, .prev-assist-input input, .prev-show-chip, .prev-reviews footer,
+  .prev-show-stats small, .prev-footer .muted, .prev-chip, .prev-chip.sm, .btnT, .btnGhost, .prev-dbtn,
+  .prev-dirbtn, .prev-dtab, .prev-input
+) { font-size: 16px; }
+
+/* ── 2. Text length: min-height instead of fixed height, wrap instead of clip ── */
+.prev[dir="rtl"] :is(.btnT, .btnO, .btnGhost, .prev-dbtn, .prev-dirbtn, .prev-notify, .prev-alert .act button) {
+  min-height: 44px; height: auto; white-space: normal; text-align: center;
+}
+.prev[dir="rtl"] .prev-chip { min-height: 44px; height: auto; white-space: normal; text-align: center; }
+.prev[dir="rtl"] .prev-chip.sm { min-height: 44px; }
+.prev[dir="rtl"] .prev-dtab { min-height: 44px; white-space: normal; flex: 1 1 auto; } /* tabs share the row and grow with the word */
+.prev[dir="rtl"] .prev-dtabs { overflow-x: visible; }
+.prev[dir="rtl"] :is(.prev-input, .prev-select, .prev-kid-school) { height: auto; min-height: 48px; }
+.prev[dir="rtl"] .prev-fam-add .prev-input { min-height: 48px; }
+.prev[dir="rtl"] .prev-lp :is(.tg, .rateB, .seatB) { height: auto; min-height: 28px; padding-block: 3px; white-space: normal; }
+.prev[dir="rtl"] :is(.prev-sd, .prev-accright, .prev-cost-line .v) { white-space: normal; }
+.prev[dir="rtl"] .prev-accright { flex-wrap: wrap; justify-content: flex-end; }
+.prev[dir="rtl"] .prev-lp .nm, .prev[dir="rtl"] .prev-chead .nm { overflow-wrap: anywhere; }
+
+/* ── 3. Flip with logical rules (only where the CSS says left / right) ──────────── */
+/* hero underline svg (preview.css .prev-title .hl svg { left:0 }) */
+.prev[dir="rtl"] .prev-title .hl svg { left: auto; inset-inline-start: 0; }
+/* skip link (trust.css left:12px) */
+.prev[dir="rtl"] .prev-skip { left: auto; inset-inline-start: 12px; }
+/* header theme switch: knob side padding follows reading direction */
+.prev[dir="rtl"] .prev-theme { padding-inline: 4px 12px; }
+@media (max-width: 480px) { .prev[dir="rtl"] .prev-theme { padding-inline: 4px; } }
+/* search icon + input */
+.prev[dir="rtl"] .prev-search > svg { left: auto; inset-inline-start: 13px; }
+.prev[dir="rtl"] .prev-search .prev-input { padding-left: 16px; padding-inline-start: 44px; }
+/* password show/hide (trust.css) */
+.prev[dir="rtl"] .prev-pwtoggle { right: auto; inset-inline-end: 2px; }
+/* hero cards */
+.prev[dir="rtl"] .prev-fstat { left: auto; inset-inline-start: -14px; }
+.prev[dir="rtl"] .prev-logocard { right: auto; inset-inline-end: 16px; padding-inline: 8px 12px; }
+/* decorative tool-card watermark moves to the other bottom corner */
+.prev[dir="rtl"] .prev-fcard .ghost { right: auto; left: -22px; }
+/* school card (night.css): top tags, heart, compare button, round "view" arrow, name gap */
+.prev[dir="rtl"] .prev-lp .top { left: auto; inset-inline-start: 14px; }
+.prev[dir="rtl"] .prev-lp .prev-heart { right: auto; inset-inline-end: 14px; }
+.prev[dir="rtl"] .prev-heart { right: auto; inset-inline-end: 12px; }
+.prev[dir="rtl"] .prev-dhead .prev-heart { inset-inline-end: 16px; }
+.prev[dir="rtl"] .prev-dsave .prev-heart { inset-inline-end: auto; left: auto; right: 0; } /* sits in its own 44px box: unchanged */
+.prev[dir="rtl"] .prev-cmpbtn { right: auto; inset-inline-end: 60px; }
+.prev[dir="rtl"] .prev-lp .view { right: auto; inset-inline-end: 20px; }
+.prev[dir="rtl"] .prev-lp .nm { padding-right: 0; padding-inline-end: 46px; }
+.prev[dir="rtl"] .prev-lp .wm .big { text-align: end; }
+.prev[dir="rtl"]:not([data-look]) .prev-lp .wm { right: auto; inset-inline-end: -10%; } /* base look only */
+/* school page: back button and save */
+.prev[dir="rtl"] .prev-dback { left: auto; inset-inline-start: 16px; }
+.prev[dir="rtl"] .prev-dsave { right: auto; inset-inline-end: 16px; }
+/* stage line connector (night.css): the line runs toward the previous stage, now on the right */
+.prev[dir="rtl"] .prev-dstages span + span::before { right: auto; left: calc(50% + 18px); }
+@media (max-width: 600px) { .prev[dir="rtl"] .prev-dstages span + span::before { left: calc(50% + 14px); } }
+/* text alignment */
+.prev[dir="rtl"] :is(.prev-acchead, .prev-chead, .prev-assist-intro .sugg, .prev-assist-table th,
+  .prev-fc-table th:first-child, .prev-fc-table td:first-child, .prev-fam-head .prev-h2,
+  .prev-ch-down .prev-ch-err, .prev .prev-legal .prev-legal-tbl th, .prev .prev-legal .prev-legal-tbl td) { text-align: start; }
+.prev[dir="rtl"] .prev-legal .prev-legal-tbl :is(th, td) { text-align: start; }
+.prev[dir="rtl"] :is(.prev-kv .v, .prev-kid-cost) { text-align: end; }
+/* compare (base look only: night.css draws full boxes, no side borders) */
+.prev[dir="rtl"]:not([data-look]) :is(.prev-ccell, .prev-chead) { border-left: 0; border-inline-start: 1px solid var(--line); }
+.prev[dir="rtl"]:not([data-look]) .prev-chead .rm { right: auto; inset-inline-end: 6px; }
+.prev[dir="rtl"] .prev-chead .rm { right: auto; inset-inline-end: 8px; }
+@media (max-width: 860px) { .prev[dir="rtl"]:not([data-look]) .prev-clabel { left: auto; inset-inline-start: 0; } }
+/* small remaining sides */
+.prev[dir="rtl"] .prev-clearall { margin-right: 0; margin-inline-end: -8px; }
+.prev[dir="rtl"] .prev-maplist { padding-right: 0; padding-inline-end: 4px; }
+.prev[dir="rtl"] .prev-kid-name { margin-left: 0; margin-inline-start: -7px; }
+.prev[dir="rtl"] .prev-legal ul { padding-left: 0; padding-inline-start: 22px; }
+.prev[dir="rtl"] .prev-consent-err { margin-left: 0; margin-inline-start: 36px; }
+.prev[dir="rtl"] .prev-ch-err { border-left: 0; border-inline-start: 4px solid var(--oranged); padding-left: 0; padding-inline-start: 10px; }
+.prev[dir="rtl"]:not([data-look]) .prev-show-h1 .hl::after { transform-origin: right; }
+@media (max-width: 640px) {
+  .prev[dir="rtl"] .prev-kid-cost { text-align: start; padding-left: 0; padding-inline-start: 54px; }
+}
+/* switch knob */
+.prev[dir="rtl"] .prev-switch span { left: auto; inset-inline-start: 3px; }
+.prev[dir="rtl"] .prev-switch.on span { transform: translateX(-16px); }
+/* assistant: button and panel move to the left corner, chat bubble tails mirror */
+.prev[dir="rtl"] .prev-assist-fab { right: auto; left: calc(22px + env(safe-area-inset-left, 0px)); }
+.prev[dir="rtl"] .prev-assist-panel { right: auto; left: calc(22px + env(safe-area-inset-left, 0px)); transform-origin: bottom left; }
+.prev[dir="rtl"] .prev-assist-row.user .bubble { border-bottom-right-radius: 16px; border-bottom-left-radius: 5px; }
+.prev[dir="rtl"] .prev-assist-row.assistant .bubble { border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+
+/* ── 4. Direction icons: mirrored. Not mirrored: chevron-down (vertical), logos, marks, map pin ── */
+.prev[dir="rtl"] :is(svg.lucide-arrow-right, svg.lucide-arrow-left, svg.lucide-send, .prev-arrowc svg, .flip-rtl) { transform: scaleX(-1); }
+
+/* ── 5. Never flipped ─────────────────────────────────────────────────────── */
+/* partner marquee scrolls on a fixed left-to-right track of logos; mirroring would break the loop */
+.prev[dir="rtl"] .prev-marq { direction: ltr; }
+/* the map keeps its own orientation; the school list beside it flips */
+.prev[dir="rtl"] .prev-mapwrap { direction: ltr; }
+/* orbit and skyline art, logos and marks: no rule on purpose (img, canvas, .prev-brand img are untouched) */
+
+/* ── 6. Numbers, prices and phone numbers read left-to-right ──────────────── */
+.prev[dir="rtl"] :is(.ltr, a[href^="tel"]) { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.prev[dir="rtl"] bdi { unicode-bidi: isolate; }
+/* Western digits stay (tabular-nums is kept from preview.css); money cells keep an LTR run so
+   "1,200 KWD" is not reordered. Block-level ones are aligned by hand because
+   text-align:start follows the element's own direction. */
+.prev[dir="rtl"] :is(.prev-ccell, .prev-cost-line .v, .prev-cost-total .n, .prev-fam-total .n, .prev-kid-opt .v,
+  .prev-feerow .p, .prev-fact b, .prev-fc-table td .v, .prev-graderow .f, .prev-revsum .big, .prev-count,
+  .prev-show-stats b, .prev-rate, .prev-kid-sib span:last-child) { direction: ltr; unicode-bidi: isolate; }
+.prev[dir="rtl"] .prev-bstat b { direction: ltr; unicode-bidi: isolate; text-align: right; }
+.prev[dir="rtl"] .prev-kid-cost b { direction: ltr; unicode-bidi: isolate; text-align: left; }
+.prev[dir="rtl"] .prev-ccell, .prev[dir="rtl"] .prev-fact b, .prev[dir="rtl"] .prev-count { text-align: center; }
+
+/* ── 7. Language switch: .prev-lang (English | العربية) ───────────────────────
+   Markup (engineering):
+     <div class="prev-lang" role="group" aria-label="Language / اللغة">
+       <button type="button" lang="en" aria-pressed="true">English</button>
+       <button type="button" lang="ar" aria-pressed="false">العربية</button>
+     </div>
+   Links work too: use <a hreflang lang aria-current="true"> on the selected one.
+   40px high, each segment at least 44px wide, 8px+ from its neighbours' targets by the pill.
+   Selected is shown by fill AND by aria state. In Day the fill is --teald with #fff text
+   (white on #155E51 = 7.6:1). In Night --teald is mint, and white on mint is 1.6:1, so the
+   switch uses the same pair as .btnT there: --n-mint-fill with --n-mint-ink (9.6:1).
+   Focus ring: 2px, offset 2px, colour left to the site's existing focus rules
+   (preview.css orange, night.css mint, trust.css dark teal in Day), so it matches every other control. */
+.prev .prev-lang {
+  display: inline-flex; align-items: center; box-sizing: border-box; height: 40px; padding: 0; gap: 0;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent; flex: none;
+}
+.prev .prev-lang :is(button, a) {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: 44px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; text-decoration: none;
+  font-family: var(--font-poppins), var(--font-nunito), sans-serif; font-weight: 700; font-size: 14px; line-height: 1;
+  transition: background .15s, color .15s;
+}
+.prev .prev-lang :is(button, a):hover { background: var(--ttint); }
+.prev .prev-lang :is(button, a)[lang="ar"] { font-family: var(--font-cairo), var(--font-nunito), system-ui, sans-serif; font-size: 15px; }
+.prev .prev-lang :is(button, a):is([aria-pressed="true"], [aria-current="true"], [aria-current="page"]) { background: var(--teald); color: #fff; cursor: default; }
+.prev[data-look] .prev-lang :is(button, a):is([aria-pressed="true"], [aria-current="true"], [aria-current="page"]) { background: var(--n-mint-fill); color: var(--n-mint-ink); }
+.prev .prev-lang :is(button, a):focus-visible { outline-width: 2px; outline-style: solid; outline-offset: 2px; }
+/* inside the Arabic page the English label keeps the Latin face */
+.prev[dir="rtl"] .prev-lang :is(button, a)[lang="en"] { font-family: var(--font-poppins), var(--font-nunito), sans-serif !important; }
+.prev[dir="rtl"] .prev-lang :is(button, a) { font-size: 14px; line-height: 1; }
+.prev[dir="rtl"] .prev-lang :is(button, a)[lang="ar"] { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .prev .prev-lang :is(button, a) { transition: none; } }
