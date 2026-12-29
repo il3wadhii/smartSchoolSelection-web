@@ -22,12 +22,13 @@ const poppins = Poppins({
 })
 
 // Arabic face used by rtl.css (var(--font-cairo)). Only fetched when a page really uses Arabic glyphs.
+// next/font needs literal values here (a variable such as ARABIC_ENABLED fails the build), so preload stays false.
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-cairo',
   display: 'swap',
-  preload: ARABIC_ENABLED,
+  preload: false,
 })
 
 export const metadata: Metadata = {
