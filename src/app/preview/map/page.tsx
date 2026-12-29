@@ -9,6 +9,7 @@ import { schoolsAPI, getImageUrl } from '@/lib/api'
 import { School } from '@/types'
 import type { MapBounds } from '@/components/SchoolMap'
 import { matchesGradeFilter, GradeFilterKey, GRADE_CHIPS } from '@/lib/stages'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Search, LocateFixed, Loader2, Check } from 'lucide-react'
 
 const SchoolMap = dynamic(() => import('@/components/SchoolMap'), {
@@ -24,7 +25,13 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 }
 
+// A translated text may mark one part with *asterisks*: it is shown underlined.
+function marked(text: string): React.ReactNode[] {
+  return text.split(/\*(.+?)\*/g).map((p, i) => (i % 2 ? <span key={i} className="u">{p}</span> : p))
+}
+
 export default function PreviewMap() {
+  const { t } = useI18n()
   const router = useRouter()
   const [schools, setSchools] = useState<School[]>([])
   const [loading, setLoading] = useState(true)
@@ -83,6 +90,14 @@ export default function PreviewMap() {
     [schools, grade, search, seatsOnly]
   )
 
+  const chipLabel: Record<GradeFilterKey, string> = {
+    pre: t('map.chip.pre'),
+    kg: t('map.chip.kg'),
+    g1_5: t('map.chip.g1_5'),
+    g6_9: t('map.chip.g6_9'),
+    g10_12: t('map.chip.g10_12'),
+  }
+
   // Locate me: only after a click, and only with the browser's own location
   // (the browser asks the visitor for permission). The position stays in this
   // page — it is never sent to us or to any other service. The old fallback
@@ -91,11 +106,11 @@ export default function PreviewMap() {
   const flash = (m: string) => { setLocMsg(m); setTimeout(() => setLocMsg(''), 6000) }
   const handleLocate = () => {
     const canGps = typeof navigator !== 'undefined' && 'geolocation' in navigator && window.isSecureContext
-    if (!canGps) { flash('Your browser cannot share its location on this page.'); return }
+    if (!canGps) { flash(t('map.locate.unsupported')); return }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
-      (pos) => { setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); flash('Showing your location') },
-      () => { setLocating(false); flash('Couldn’t get your location. Allow location access in your browser and try again.') },
+      (pos) => { setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); flash(t('map.locate.shown')) },
+      () => { setLocating(false); flash(t('map.locate.failed')) },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
     )
   }
@@ -103,29 +118,29 @@ export default function PreviewMap() {
   return (
     <section className="prev-section" style={{ paddingTop: 26 }}>
       <div className="prev-c">
-        <h2 className="prev-h2">Explore schools on the <span className="u">map</span></h2>
-        <p className="prev-sub">Pan and zoom to find schools near you — tap a pin or a card for details.</p>
+        <h2 className="prev-h2">{marked(t('map.title'))}</h2>
+        <p className="prev-sub">{t('map.subtitle')}</p>
 
         <div className="prev-filterbar" style={{ display: 'flex', gap: 10 }}>
           <label className="prev-search" htmlFor="map-search">
             <Search size={17} aria-hidden="true" />
-            <input id="map-search" name="q" type="search" className="prev-input" placeholder="Search schools or areas, e.g. Salwa…" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" spellCheck={false} enterKeyHint="search" aria-label="Search schools or areas" />
+            <input id="map-search" name="q" type="search" className="prev-input" placeholder={t('map.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" spellCheck={false} enterKeyHint="search" aria-label={t('map.searchLabel')} />
           </label>
         </div>
         <div className="prev-chips">
           {GRADE_CHIPS.map((c) => (
             <button key={c.key} type="button" className={`prev-chip ${grade === c.key ? 'on' : ''}`} aria-pressed={grade === c.key} onClick={() => setGrade(grade === c.key ? null : c.key)}>
-              {c.label}
+              {chipLabel[c.key]}
             </button>
           ))}
           <button type="button" className={`prev-chip ${seatsOnly ? 'on' : ''}`} aria-pressed={seatsOnly} onClick={() => setSeatsOnly((v) => !v)}>
-            <Check size={13} style={{ verticalAlign: '-2px' }} /> Seats available
+            <Check size={13} style={{ verticalAlign: '-2px' }} /> {t('map.seatsAvailable')}
           </button>
         </div>
 
         <div className="prev-maprow">
           <div className="prev-maplist">
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }} aria-live="polite">{filtered.length} schools</p>
+            <p style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--muted)' }} aria-live="polite">{t('map.count', { count: filtered.length })}</p>
             {filtered.map((s) => {
               const logo = getImageUrl(s.schoolImgURL)
               return (
@@ -147,7 +162,7 @@ export default function PreviewMap() {
                     <div className="nm">{s.schoolName}</div>
                     <div className="meta">{s.Area}{s.system ? ` · ${s.system}` : ''}</div>
                     {s.seatsPublished && (
-                      <span className="prev-seatbadge"><Check size={11} /> Seats available</span>
+                      <span className="prev-seatbadge"><Check size={11} /> {t('map.seatsAvailable')}</span>
                     )}
                   </div>
                 </Link>
@@ -167,9 +182,9 @@ export default function PreviewMap() {
                 userLocation={userLocation}
               />
             )}
-            <button className="btnT prev-locate" onClick={handleLocate} disabled={locating} aria-label="Show my current location">
+            <button className="btnT prev-locate" onClick={handleLocate} disabled={locating} aria-label={t('map.locateAria')}>
               {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
-              {userLocation ? 'My location' : 'Locate me'}
+              {userLocation ? t('map.myLocation') : t('map.locateMe')}
             </button>
           </div>
         </div>
