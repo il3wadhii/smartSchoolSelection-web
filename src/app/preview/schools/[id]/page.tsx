@@ -53,7 +53,7 @@ function Stars({ value, empty = '#E3E1D6' }: { value: number; empty?: string }) 
 }
 
 export default function PreviewSchoolDetail() {
-  const { t, n, d } = useI18n()
+  const { t, n, d, dir } = useI18n()
   const params = useParams()
   const id = Number(params?.id)
   const { isAuthenticated } = useAuth()
@@ -75,7 +75,7 @@ export default function PreviewSchoolDetail() {
   }, [])
   const pickTab = (k: TabKey) => { setTab(k); writeParam('tab', k === 'info' ? null : k) }
   const onTabKey = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? -i : e.key === 'End' ? TABS.length - 1 - i : 0
+    const step = e.key === (dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight') ? 1 : e.key === (dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft') ? -1 : e.key === 'Home' ? -i : e.key === 'End' ? TABS.length - 1 - i : 0
     if (!step) return
     e.preventDefault()
     const next = (i + step + TABS.length) % TABS.length
