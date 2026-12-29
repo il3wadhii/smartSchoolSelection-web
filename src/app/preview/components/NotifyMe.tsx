@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import { Bell, BellRing } from 'lucide-react'
 import { ChildrenState, gradeOf, isOverride, nameOf } from '../lib/children'
 import { normGrade, useSeatAlerts } from '../lib/seatAlerts'
+import { useI18n } from '@/i18n/I18nProvider'
 import '../children.css'
 
 // "Notify me" for one grade row on the Fees tab. If one or more of the parent's
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export default function NotifyMe({ schoolID, grade, seatAlerts, kids }: Props) {
+  const { t } = useI18n()
   const uid = useId()
   const g = normGrade(grade)
   const active = seatAlerts.find(schoolID, grade)
@@ -38,8 +40,10 @@ export default function NotifyMe({ schoolID, grade, seatAlerts, kids }: Props) {
 
   // name the child on an active alert when it carries a childID that matches one of ours
   const alertChild = active?.childID != null ? kids.children.find((c) => c.childID === active.childID) : undefined
-  const stopLabel = `Stop seat alert for ${g}${alertChild ? `, ${nameOf(alertChild, kids.children)}` : ''}`
-  const startLabel = `Email me when a seat opens in ${g}${anyEstimate ? ' (the grade for your child is an estimate)' : ''}`
+  const stopLabel = alertChild
+    ? t('notify.stopChild', { grade: g, child: nameOf(alertChild, kids.children) })
+    : t('notify.stop', { grade: g })
+  const startLabel = anyEstimate ? t('notify.startEstimate', { grade: g }) : t('notify.start', { grade: g })
 
   const press = () => {
     if (on || matches.length === 0) { seatAlerts.toggle(schoolID, grade); return }
@@ -50,7 +54,7 @@ export default function NotifyMe({ schoolID, grade, seatAlerts, kids }: Props) {
     setOpen(false)
     await seatAlerts.toggle(schoolID, grade, childID)
   }
-  const est = (c: (typeof matches)[number]) => (estimated(c) ? <span className="prev-est"> estimate</span> : null)
+  const est = (c: (typeof matches)[number]) => (estimated(c) ? <span className="prev-est"> {t('notify.estimate')}</span> : null)
 
   return (
     <>
@@ -58,35 +62,35 @@ export default function NotifyMe({ schoolID, grade, seatAlerts, kids }: Props) {
         aria-expanded={matches.length > 0 && !on ? open : undefined}
         aria-label={on ? stopLabel : startLabel}
         onClick={press}>
-        {on ? <BellRing size={14} /> : <Bell size={14} />}{on ? 'Alert on' : anyEstimate ? 'Notify me (estimate)' : 'Notify me'}
+        {on ? <BellRing size={14} /> : <Bell size={14} />}{on ? t('notify.on') : anyEstimate ? t('notify.buttonEstimate') : t('notify.button')}
       </button>
 
       {open && !on && matches.length > 0 && (
         <div className="prev-ch-notify" role="group" aria-labelledby={`${uid}-l`}>
-          <span className="lbl" id={`${uid}-l`}>Notify me for:</span>
+          <span className="lbl" id={`${uid}-l`}>{t('notify.for')}</span>
           {matches.length === 1 ? (
             <>
               <button type="button" className="go" disabled={busy} onClick={() => turnOn(matches[0].childID)}>
-                {nameOf(matches[0], kids.children)} · {g}{est(matches[0])}
+                {t('notify.childGrade', { name: nameOf(matches[0], kids.children), grade: g })}{est(matches[0])}
               </button>
-              <button type="button" disabled={busy} onClick={() => turnOn()}>Just {g}</button>
+              <button type="button" disabled={busy} onClick={() => turnOn()}>{t('notify.justGrade', { grade: g })}</button>
             </>
           ) : (
             <>
               {matches.map((c) => (
                 <label key={c.childID} className="prev-ch-radio">
                   <input type="radio" name={`${uid}-who`} value={String(c.childID)} checked={pick === String(c.childID)} onChange={() => setPick(String(c.childID))} />
-                  {nameOf(c, kids.children)} · {g}{est(c)}
+                  {t('notify.childGrade', { name: nameOf(c, kids.children), grade: g })}{est(c)}
                 </label>
               ))}
               <label className="prev-ch-radio">
                 <input type="radio" name={`${uid}-who`} value="" checked={pick === ''} onChange={() => setPick('')} />
-                Just {g}, not for a child
+                {t('notify.justGradeNoChild', { grade: g })}
               </label>
-              <button type="button" className="go" disabled={busy} onClick={() => turnOn(pick ? Number(pick) : undefined)}>Notify me</button>
+              <button type="button" className="go" disabled={busy} onClick={() => turnOn(pick ? Number(pick) : undefined)}>{t('notify.confirm')}</button>
             </>
           )}
-          <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+          <button type="button" onClick={() => setOpen(false)}>{t('notify.cancel')}</button>
         </div>
       )}
     </>
