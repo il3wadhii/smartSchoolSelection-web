@@ -3,26 +3,28 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Map as MapIcon, Scale, Heart } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const TABS = [
-  { href: '/preview', label: 'Home', icon: Home, exact: true },
-  { href: '/preview/map', label: 'Map', icon: MapIcon },
-  { href: '/preview/compare', label: 'Compare', icon: Scale },
-  { href: '/preview/saved', label: 'Saved', icon: Heart },
+  { href: '/preview', labelKey: 'tabbar.home', icon: Home, exact: true },
+  { href: '/preview/map', labelKey: 'tabbar.map', icon: MapIcon },
+  { href: '/preview/compare', labelKey: 'tabbar.compare', icon: Scale },
+  { href: '/preview/saved', labelKey: 'tabbar.saved', icon: Heart },
 ]
 
 // Mobile-only bottom navigation for the educational /preview site (the desktop
 // top-nav is hidden on small screens). Hidden at lg+ via CSS.
 export default function PrevTabBar() {
+  const { t } = useI18n()
   const pathname = usePathname()
   return (
-    <nav className="prev-tabbar" aria-label="Primary">
-      {TABS.map((t) => {
-        const active = t.exact ? pathname === t.href : pathname === t.href || pathname?.startsWith(t.href + '/')
+    <nav className="prev-tabbar" aria-label={t('tabbar.primary')}>
+      {TABS.map((tab) => {
+        const active = tab.exact ? pathname === tab.href : pathname === tab.href || pathname?.startsWith(tab.href + '/')
         return (
-          <Link key={t.href} href={t.href} className={`prev-tab ${active ? 'on' : ''}`}>
-            <t.icon size={20} />
-            <span>{t.label}</span>
+          <Link key={tab.href} href={tab.href} className={`prev-tab ${active ? 'on' : ''}`}>
+            <tab.icon size={20} />
+            <span>{t(tab.labelKey)}</span>
           </Link>
         )
       })}
