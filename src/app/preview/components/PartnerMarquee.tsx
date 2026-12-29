@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { getImageUrl } from '@/lib/api'
+import { useI18n } from '@/i18n/I18nProvider'
 import { School } from '@/types'
 
 function initials(name: string) {
@@ -28,6 +29,7 @@ function Tile({ s }: { s: School }) {
 // is hidden from screen readers (aria-hidden) so every school is read once.
 // A button pauses the motion (styles in trust.css).
 export default function PartnerMarquee({ schools }: { schools: School[] }) {
+  const { t } = useI18n()
   const [paused, setPaused] = useState(false)
   if (!schools.length) return null
   const withLogos = schools.filter((s) => s.schoolImgURL)
@@ -42,7 +44,7 @@ export default function PartnerMarquee({ schools }: { schools: School[] }) {
       <div className="prev-marqctl">
         <button type="button" className="btnGhost" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-          {paused ? 'Play moving logos' : 'Pause moving logos'}
+          {paused ? t('marquee.play') : t('marquee.pause')}
         </button>
       </div>
       <div className={cls}>
