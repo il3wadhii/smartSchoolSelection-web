@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getImageUrl } from '@/lib/api'
 import { School } from '@/types'
-import { schoolStages, STAGE_LABEL, StageKey } from '@/lib/stages'
+import { schoolStages, StageKey } from '@/lib/stages'
 import { useCompare } from '@/contexts/CompareContext'
+import { useI18n } from '@/i18n/I18nProvider'
 import SaveHeart from './SaveHeart'
 import { Star, Check, ArrowRight, MapPin, Scale } from 'lucide-react'
 
@@ -18,11 +19,19 @@ const STAGE_DOT: Record<StageKey, string> = {
 // colour (navy at night, white by day). Colours come from night.css.
 // With no picture, or one that fails to load, the school's initial is shown.
 export default function PrevSchoolCard({ s }: { s: School }) {
+  const { t } = useI18n()
   const logo = getImageUrl(s.schoolImgURL)
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [logo])
   const showPic = !!logo && !failed
   const stages = schoolStages(s['Educational Stage'])
+  const stageLabel: Record<StageKey, string> = {
+    nur: t('card.stage.nur'),
+    kg: t('card.stage.kg'),
+    pri: t('card.stage.pri'),
+    int: t('card.stage.int'),
+    high: t('card.stage.high'),
+  }
   const rating = s.rating && s.rating > 0 ? Number(s.rating).toFixed(1) : null
   const { compareIds, toggleCompare, maxReached } = useCompare()
   const inCompare = compareIds.includes(s.schoolID)
@@ -43,8 +52,8 @@ export default function PrevSchoolCard({ s }: { s: School }) {
         type="button"
         className={`prev-cmpbtn ${inCompare ? 'on' : ''}`}
         aria-pressed={inCompare}
-        aria-label={inCompare ? 'Remove from compare' : 'Add to compare'}
-        title={inCompare ? 'Remove from compare' : maxReached ? 'You can compare up to 4 schools' : 'Add to compare'}
+        aria-label={inCompare ? t('card.compare.remove') : t('card.compare.add')}
+        title={inCompare ? t('card.compare.remove') : maxReached ? t('card.compare.max') : t('card.compare.add')}
         disabled={!inCompare && maxReached}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCompare(s.schoolID) }}
       >
@@ -53,7 +62,7 @@ export default function PrevSchoolCard({ s }: { s: School }) {
       <SaveHeart id={s.schoolID} />
       <div className="top">
         {rating && <span className="rateB"><Star size={12} fill="currentColor" /> {rating}</span>}
-        {s.seatsPublished && <span className="seatB"><Check size={12} /> Seats</span>}
+        {s.seatsPublished && <span className="seatB"><Check size={12} /> {t('card.seats')}</span>}
       </div>
 
       <div className="base">
@@ -63,11 +72,11 @@ export default function PrevSchoolCard({ s }: { s: School }) {
         {stages.length > 0 && (
           <div className="chips">
             {stages.map((k) => (
-              <span key={k} className="tg"><i className={`sd-${k}`} style={{ background: STAGE_DOT[k] }} />{STAGE_LABEL[k]}</span>
+              <span key={k} className="tg"><i className={`sd-${k}`} style={{ background: STAGE_DOT[k] }} />{stageLabel[k]}</span>
             ))}
           </div>
         )}
-        <span className="view">View school <ArrowRight size={15} /></span>
+        <span className="view">{t('card.view')} <ArrowRight size={15} /></span>
       </div>
     </Link>
   )
