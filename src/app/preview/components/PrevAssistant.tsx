@@ -5,9 +5,8 @@ import Link from 'next/link'
 import { assistantAPI, AssistantMessage, AssistantSchool } from '@/lib/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { getBrowserLocation, UserLocation } from '@/lib/geo'
+import { kwd } from '../lib/cost'
 import { MessageCircle, X, Send, Bot, Lock, ExternalLink, MapPin } from 'lucide-react'
-
-const fmtKD = new Intl.NumberFormat('en-KW', { maximumFractionDigits: 0 })
 
 const NEAR_KEYWORDS = /\b(near|nearest|closest|nearby|close to)\b|قريب|أقرب|بالقرب/i
 
@@ -26,8 +25,8 @@ function SchoolsTable({ schools, grade }: { schools: AssistantSchool[]; grade?: 
   )
   const feeCell = (s: AssistantSchool) => {
     if (!isAuthenticated) return acct
-    if (grade && s.fees !== null) return `${fmtKD.format(s.fees)} KD`
-    if (s.feeRange) return `${fmtKD.format(s.feeRange.min)}–${fmtKD.format(s.feeRange.max)} KD`
+    if (grade && s.fees != null) return kwd(s.fees)
+    if (s.feeRange) return `${kwd(s.feeRange.min)} – ${kwd(s.feeRange.max)}`
     return '—'
   }
   const seatCell = (s: AssistantSchool) => {

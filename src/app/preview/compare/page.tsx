@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCompare } from '@/contexts/CompareContext'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
 import { schoolStages, EXACT_GRADES, STAGE_LABEL, StageKey } from '@/lib/stages'
+import { kwd } from '../lib/cost'
 import { X, Check, Scale } from 'lucide-react'
 
 interface ComparisonSchool {
@@ -21,7 +22,6 @@ interface ComparisonSchool {
 }
 
 const GRADE_KEY = 'compare_grade'
-const fmtKD = new Intl.NumberFormat('en-KW', { maximumFractionDigits: 0 })
 const STAGE_DOT: Record<StageKey, string> = { nur: '#F4961E', kg: '#5DCAA5', pri: '#1F8A78', int: '#3E7CB1', high: '#155E51' }
 
 function FamilyCostLink() {
@@ -130,7 +130,7 @@ export default function PreviewCompare() {
         <div className="prev-csel">
           <GradePicker />
           <SchoolPicker label={compareIds.length === 0 ? 'Choose the first school…' : 'Choose another school…'} />
-          {compareIds.length === 1 && <p style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>1 selected — pick at least one more.</p>}
+          {compareIds.length === 1 && <p style={{ fontSize: 16, color: 'var(--muted)', fontWeight: 600 }}>1 selected — pick at least one more.</p>}
         </div>
       </div>
     )
@@ -182,7 +182,7 @@ export default function PreviewCompare() {
               </div>
 
               {[
-                { k: `Fees (${grade})`, r: (s: ComparisonSchool) => { const f = feeFor(s); if (f === null) return '—'; const t = `KD ${fmtKD.format(f)}`; return bestFee !== null && f === bestFee ? <Good>{t}</Good> : t } },
+                { k: `Fees (${grade}) · a year`, r: (s: ComparisonSchool) => { const f = feeFor(s); if (f === null) return '—'; const t = kwd(f); return bestFee !== null && f === bestFee ? <Good>{t}</Good> : t } },
                 { k: `Seats (${grade})`, r: (s: ComparisonSchool) => { const v = seatsFor(s); if (v === null) return '—'; if (v === 0) return <span style={{ color: 'var(--oranged)' }}>Full</span>; return bestSeats !== null && v === bestSeats ? <Good>{v}</Good> : v } },
                 { k: 'Rating', r: (s: ComparisonSchool) => { const v = Number(s.rating?.average) || 0; if (!s.rating?.totalReviews) return '—'; const t = `★ ${v}`; return v === bestRating && v > 0 ? <Good>{t}</Good> : t } },
                 { k: 'Class size', r: (s: ComparisonSchool) => { const n = Number(s.classSize); if (!n) return '—'; return n === bestSize ? <Good>{n}</Good> : n } },
@@ -200,8 +200,8 @@ export default function PreviewCompare() {
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600, marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <Check size={13} style={{ color: 'var(--teald)' }} /> = best in row · — = not published for {grade}
+            <p style={{ fontSize: 16, color: 'var(--muted)', fontWeight: 600, marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Check size={16} style={{ color: 'var(--teald)' }} /> = best in row · — = not published for {grade}
             </p>
             {!maxReached && <div style={{ maxWidth: 360, marginTop: 14 }}><SchoolPicker label="Add another school (up to 4)…" /></div>}
             <FamilyCostLink />

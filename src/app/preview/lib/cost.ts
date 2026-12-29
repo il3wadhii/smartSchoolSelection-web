@@ -187,6 +187,14 @@ export function familyTotals(children: Child[], infos: Record<number, SchoolCost
   return t;
 }
 
-const _num = new Intl.NumberFormat("en-KW", { maximumFractionDigits: 0 })
-export const num = (n: number): string => _num.format(Math.round(n))
-export const kwd = (n: number): string => `${num(n)} KWD`
+// ── Money formatting ─────────────────────────────────────────────────────────
+// KWD has three decimals (1,200.000). Fees are per year ("a year"); the monthly
+// figure (yearly ÷ 12) is formatted with this same formatter, so 1000/12 shows
+// 83.333. Never round before formatting: Intl does the rounding.
+// "Not published" is NOT zero: a missing or non-finite value (null, undefined,
+// NaN, ±Infinity) gives '—', never '0.000'. A real zero gives '0.000'.
+const _money = new Intl.NumberFormat('en-KW', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+export const num = (n: number | null | undefined): string =>
+  typeof n === 'number' && Number.isFinite(n) ? _money.format(n === 0 ? 0 : n) : '—'; // n === 0 also turns -0 into 0
+export const kwd = (n: number | null | undefined): string =>
+  typeof n === 'number' && Number.isFinite(n) ? `${num(n)} KWD` : '—';

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { readFilters, writeFilters } from './lib/urlState'
 import Link from 'next/link'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
@@ -14,33 +14,30 @@ import { Map as MapIcon, ArrowRight, Search, Check } from 'lucide-react'
 
 const H1_WORDS = ['Find', 'the']
 
-const REVIEWS = [
-  { n: 'Noura A.', a: 'Parent in Salmiya', t: 'I compared 6 schools and their fees in one evening. Saved me weeks of phone calls.' },
-  { n: 'Wade W.', a: 'Parent in Hawally', t: 'Seeing open seats per grade was the thing — we found a KG2 spot instantly.' },
-  { n: 'Jenny W.', a: 'Parent in Jabriya', t: 'Clean, friendly and actually free. The map view made location so easy.' },
-]
-
 export default function PreviewHome() {
   const [schools, setSchools] = useState<School[]>([])
   const [totals, setTotals] = useState<{ schools: number; reviews: number } | null>(null)
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setFailed(false)
+    try {
+      const [list, filters] = await Promise.all([schoolsAPI.list(1, 200), schoolsAPI.filters()])
+      if (list.success && list.data) setSchools(list.data.schools || [])
+      else setFailed(true)
+      if (filters.success && filters.data?.totals) setTotals(filters.data.totals)
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const [list, filters] = await Promise.all([schoolsAPI.list(1, 200), schoolsAPI.filters()])
-        if (cancelled) return
-        if (list.success && list.data) setSchools(list.data.schools || [])
-        if (filters.success && filters.data?.totals) setTotals(filters.data.totals)
-      } catch {
-        /* leave empty — prototype */
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    })()
-    return () => { cancelled = true }
-  }, [])
+    load()
+  }, [load])
 
   const [search, setSearch] = useState('')
   const [grade, setGrade] = useState<GradeFilterKey | null>(null)
@@ -58,6 +55,13 @@ export default function PreviewHome() {
   useEffect(() => {
     if (urlReady) writeFilters({ q: search, grade, seats: seatsOnly })
   }, [urlReady, search, grade, seatsOnly])
+
+  // Resets the three filters; the effect above then removes them from the URL.
+  const clearFilters = () => {
+    setSearch('')
+    setGrade(null)
+    setSeatsOnly(false)
+  }
 
   const filtered = useMemo(
     () =>
@@ -116,7 +120,7 @@ export default function PreviewHome() {
                 </button>
               </div>
               <div className="prev-hero-actions">
-                <a href="#schools" className="btnO">Show {loading ? '' : `${filtered.length} `}schools <ArrowRight size={18} /></a>
+                <a href="#schools" className="btnO">Show {loading || failed ? '' : `${filtered.length} `}schools <ArrowRight size={18} /></a>
                 <Link href="/preview/map" className="btnGhost"><MapIcon size={17} /> Explore the map</Link>
               </div>
             </div>
@@ -152,6 +156,16 @@ export default function PreviewHome() {
           <p className="prev-sub">Every private school in Kuwait. Use the search above to narrow the list.</p>
           {loading ? (
             <div className="prev-spinner" />
+          ) : failed ? (
+            <div role="alert" style={{ textAlign: 'center', padding: '32px 0', fontSize: 16, color: 'var(--ink)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: 16, color: 'var(--ink)' }}>Schools could not be loaded</p>
+              <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={load}>Try again</button>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '32px 0', fontSize: 16, color: 'var(--ink)' }}>
+              <p style={{ margin: '0 0 14px', fontSize: 16, color: 'var(--ink)' }}>No schools match. Clear the filters</p>
+              <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={clearFilters}>Clear the filters</button>
+            </div>
           ) : (
             <>
               <p className="prev-count">
@@ -165,52 +179,7 @@ export default function PreviewHome() {
         </div>
       </section>
 
-      {/* ── Why choose us ────────────────────────────────── */}
-      <section className="prev-section" id="about">
-        <div className="prev-c">
-          <h2 className="prev-h2">Why choose <span className="u">Smart School?</span></h2>
-          <div className="prev-bento">
-            <div className="prev-bimg">
-              <svg width="100%" viewBox="0 0 260 200" aria-hidden="true" style={{ position: 'absolute', bottom: 0 }}>
-                <text x="44" y="70" fill="#CFEFE6" fontFamily="Poppins" fontWeight="800" fontSize="22">123</text>
-                <text x="178" y="62" fill="#9FE1CB" fontFamily="Poppins" fontWeight="800" fontSize="20">ABC</text>
-                <ellipse cx="130" cy="184" rx="76" ry="10" fill="#14705F" />
-                <rect x="74" y="166" width="112" height="18" rx="4" fill="#F4961E" />
-                <rect x="84" y="150" width="92" height="18" rx="4" fill="#fff" />
-                <rect x="79" y="134" width="102" height="18" rx="4" fill="#E24B4A" />
-                <path d="M130 102 L172 118 L130 134 L88 118 Z" fill="#20303C" />
-                <circle cx="130" cy="118" r="4" fill="#F4961E" />
-                <line x1="172" y1="118" x2="172" y2="136" stroke="#F4961E" strokeWidth="2.5" /><circle cx="172" cy="138" r="4" fill="#F4961E" />
-                <path d="M214 100 a9 9 0 0 1 9 9 c0 7 -9 16 -9 16 c0 0 -9 -9 -9 -16 a9 9 0 0 1 9 -9 z" fill="#F4961E" /><circle cx="214" cy="109" r="3.5" fill="#fff" />
-              </svg>
-            </div>
-            <div className="prev-bstat" style={{ background: 'var(--orange)', color: '#3a2305' }}><b>{totals?.schools ?? 39}</b><span>schools listed</span></div>
-            <div className="prev-bstat" style={{ background: 'var(--teald)' }}><b>100%</b><span>free for parents</span></div>
-            <div className="prev-bstat" style={{ background: 'var(--teald)', gridColumn: 'span 2' }}><b>Live</b><span>seats &amp; fees, updated by the schools themselves</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Parent reviews ───────────────────────────────── */}
-      <section className="prev-section">
-        <div className="prev-c">
-          <h2 className="prev-h2">What <span className="u">parents say</span></h2>
-          <div className="prev-reviews">
-            <blockquote className="lead">
-              <p>“{REVIEWS[0].t}”</p>
-              <footer>{REVIEWS[0].n} · {REVIEWS[0].a}</footer>
-            </blockquote>
-            <div className="rest">
-              {REVIEWS.slice(1).map((r) => (
-                <blockquote key={r.n}>
-                  <p>“{r.t}”</p>
-                  <footer>{r.n} · {r.a}</footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* "Why choose Smart School" and "What parents say" go here later: the owner will fill them. */}
 
       {/* ── Partner schools (real logos) ─────────────────── */}
       <section className="prev-section">
@@ -218,7 +187,7 @@ export default function PreviewHome() {
           <h2 className="prev-h2">Our <span className="u">partner schools</span></h2>
           <p className="prev-sub">{totals?.schools ?? 39} schools keep their fees and seats up to date with us.</p>
         </div>
-        {!loading && <PartnerMarquee schools={schools} />}
+        {!loading && !failed && <PartnerMarquee schools={schools} />}
       </section>
 
       {/* ── CTA ──────────────────────────────────────────── */}
@@ -229,7 +198,7 @@ export default function PreviewHome() {
               <h2>Ready to find <span className="o">the right school?</span></h2>
               <p>Free for parents, kept up to date by the schools.</p>
             </div>
-            <Link href="#schools" className="btnO">Browse the schools <ArrowRight size={18} /></Link>
+            <Link href="#schools" className="btnT">Browse the schools <ArrowRight size={18} /></Link>
           </div>
         </div>
       </section>

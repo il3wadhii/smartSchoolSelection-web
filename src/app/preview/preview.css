@@ -47,7 +47,7 @@
   border-radius: 14px; cursor: pointer; display: inline-flex; align-items: center;
   gap: 9px; transition: transform .15s, background .15s;
 }
-.prev .btnO:hover { transform: translateY(-2px); background: var(--oranged); color: #fff; }
+.prev .btnO:hover { background: var(--oranged); color: #fff; }
 .prev .btnO:active { transform: translateY(1px); }
 .prev .btnGhost {
   font-family: var(--font-poppins); font-weight: 700; font-size: 14px;
@@ -128,8 +128,8 @@
 
 /* ── Tool cards (Map / Compare / Fees) ─────────────────── */
 .prev-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-.prev-fcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; transition: transform .25s, box-shadow .25s; display: block; }
-.prev-fcard:hover { transform: translateY(-5px); }
+.prev-fcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; transition: border-color .15s ease-out; display: block; }
+.prev-fcard:hover { border-color: var(--n-line2, var(--teald)); }
 .prev-ficon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
 .prev-fcard h3 { font-family: var(--font-poppins); font-weight: 700; font-size: 18px; margin: 0 0 7px; }
 .prev-fcard p { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0 0 14px; }
@@ -138,8 +138,8 @@
 
 /* ── Featured schools ──────────────────────────────────── */
 .prev-sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-.prev-scard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; transition: transform .25s, box-shadow .25s; display: block; color: inherit; }
-.prev-scard:hover { transform: translateY(-5px); }
+.prev-scard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; transition: border-color .15s ease-out; display: block; color: inherit; }
+.prev-scard:hover { border-color: var(--n-line2, var(--teald)); }
 .prev-scard .top { display: flex; gap: 13px; align-items: center; }
 .prev-scard .logo { width: 56px; height: 56px; border-radius: 15px; object-fit: cover; background: var(--ttint); flex-shrink: 0; }
 .prev-scard .mono { width: 56px; height: 56px; border-radius: 15px; background: var(--ttint); color: var(--teald); display: flex; align-items: center; justify-content: center; font-family: var(--font-poppins); font-weight: 800; font-size: 18px; flex-shrink: 0; }
@@ -525,8 +525,8 @@
 
 /* Tools: one list set in large type */
 .prev-tools { display: grid; gap: 8px; max-width: 980px; margin: 0 auto; }
-.prev-tool { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 28px; align-items: baseline; padding: 26px 28px; border-radius: 18px; background: #fff; color: inherit; transition: background .2s, transform .2s; }
-.prev-tool:hover { background: var(--ttint); transform: translateX(4px); }
+.prev-tool { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 28px; align-items: baseline; padding: 26px 28px; border-radius: 18px; background: #fff; color: inherit; transition: background .2s; }
+.prev-tool:hover { background: var(--ttint); }
 .prev-tool h3 { font-family: var(--font-poppins); font-weight: 800; font-size: 32px; letter-spacing: -.6px; margin: 0; line-height: 1.05; }
 .prev-tool p { margin: 0; font-size: 16px; color: var(--ink); max-width: 46ch; }
 .prev-tool svg { color: var(--teald); align-self: center; }
@@ -576,7 +576,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prev-show-stage .orbit, .prev-show-stage .tile, .prev-show-stage .blob, .prev-show-logo { animation: none; }
+  .prev-show-stage .orbit, .prev-show-stage .tile, .prev-show-stage .blob { animation: none; }
+  /* the centre logo: .prev-show-logoWrap pops in (prevPop) and its img floats (prevFloat) */
+  .prev-show-logoWrap, .prev-show-logoWrap img { animation: none; }
+  .prev-logoanim { animation: none; }
+  .prev-rise > * { animation: none; }
   .prev-show-h1 .w, .prev-show-sub, .prev-show-stats .st, .prev-show-cta, .prev-hero-search { animation: none; opacity: 1; transform: none; }
   .prev-show-h1 .hl::after { animation: none; transform: scaleX(1); }
 }
@@ -609,20 +613,22 @@
 
 
 /* ── "Logo poster" school card, neutral edition — white/cream card, the
-   school's logo ghosted as watermark art, ink text, orange accent bar. ── */
+   school's logo ghosted as watermark art, ink text, orange accent bar.
+   (With data-look set, night.css restyles it: picture edge to edge.)
+   Hover: the outline colour only, no lift, no zoom, no shadow. ── */
 .prev-lp {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end;
   height: 282px; border-radius: 20px; overflow: hidden; padding: 16px;
   background: #ffffff;
+  border: 1px solid var(--line);
   color: var(--ink);
-  transition: transform .25s, box-shadow .25s, border-color .25s;
+  transition: border-color .15s ease-out;
 }
 .prev-lp::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; background: rgba(255, 255, 255, .72); pointer-events: none; mask-image: linear-gradient(180deg, transparent, #000 45%); -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%); }
 .prev-lp .wm { position: absolute; right: -10%; top: -4%; width: 78%; aspect-ratio: 1; pointer-events: none; }
 .prev-lp .wm img {
   width: 100%; height: 100%; object-fit: contain;
   filter: grayscale(.35) saturate(1.05); mix-blend-mode: multiply; opacity: .22;
-  transition: transform .4s ease-out, opacity .3s;
 }
 .prev-lp .wm .big { display: block; text-align: right; font-family: var(--font-poppins); font-weight: 800; font-size: 215px; line-height: .82; color: rgba(21, 35, 46, .06); }
 .prev-lp .prev-heart { top: 14px; right: 14px; }
@@ -636,36 +642,28 @@
 .prev-lp .rateB svg { color: var(--orange); }
 .prev-lp .seatB { color: var(--teald); background: var(--ttint); }
 .prev-lp .base { position: relative; z-index: 2; }
-.prev-lp .bar { width: 36px; height: 4.5px; border-radius: 3px; background: var(--orange); margin-bottom: 9px; transition: width .25s ease-out; }
+.prev-lp .bar { width: 36px; height: 4.5px; border-radius: 3px; background: var(--orange); margin-bottom: 9px; }
 .prev-lp .nm { margin: 0 0 3px; font-family: var(--font-poppins); font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--ink); }
 .prev-lp .meta { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
 .prev-lp .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 11px; }
 .prev-lp .tg { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--cream); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .prev-lp .tg i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .prev-lp .view { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-poppins); font-weight: 800; font-size: 14px; color: var(--teald); }
-.prev-lp .view svg { transition: transform .2s; }
-.prev-lp:hover { transform: translateY(-5px); box-shadow: 0 0 0 1px var(--line); }
-.prev-lp:hover .wm img { transform: scale(1.05); opacity: .32; }
-.prev-lp:hover .view svg { transform: translateX(3px); }
-.prev-lp:hover .bar { width: 54px; }
+.prev-lp:hover { border-color: var(--n-line2, var(--teald)); }
 @media (prefers-reduced-motion: reduce) {
-  .prev-lp, .prev-lp .wm img, .prev-lp .view svg, .prev-lp .bar { transition: none; }
-  .prev-lp:hover { transform: none; }
-  .prev-lp:hover .wm img { transform: none; }
+  .prev-lp { transition: none; }
 }
 
 /* Tool cards — same DNA as the school "logo poster" cards: ghosted icon
-   watermark, orange accent bar, lift + arrow nudge on hover */
+   watermark and orange accent bar; hover changes the outline colour (and the
+   ghost / arrow colours), nothing moves */
 .prev-fcard { position: relative; overflow: hidden; }
-.prev-fcard .ghost { position: absolute; right: -22px; bottom: -26px; color: rgba(21, 35, 46, .055); pointer-events: none; transition: transform .35s ease-out, color .3s; }
-.prev-fcard h3::before { content: ''; display: block; width: 30px; height: 4px; border-radius: 3px; background: var(--orange); margin-bottom: 8px; transition: width .25s ease-out; }
-.prev-fcard:hover .ghost { transform: scale(1.08) rotate(-4deg); color: rgba(21, 138, 120, .10); }
-.prev-fcard:hover h3::before { width: 46px; }
-.prev-fcard .prev-arrowc { transition: background .2s, border-color .2s, color .2s, transform .2s; }
-.prev-fcard:hover .prev-arrowc { transform: translate(3px, -3px); }
+.prev-fcard .ghost { position: absolute; right: -22px; bottom: -26px; color: rgba(21, 35, 46, .055); pointer-events: none; transition: color .3s; }
+.prev-fcard h3::before { content: ''; display: block; width: 30px; height: 4px; border-radius: 3px; background: var(--orange); margin-bottom: 8px; }
+.prev-fcard:hover .ghost { color: rgba(21, 138, 120, .10); }
+.prev-fcard .prev-arrowc { transition: background .2s, border-color .2s, color .2s; }
 @media (prefers-reduced-motion: reduce) {
-  .prev-fcard .ghost, .prev-fcard h3::before, .prev-fcard .prev-arrowc { transition: none; }
-  .prev-fcard:hover .ghost { transform: none; }
+  .prev-fcard, .prev-fcard .ghost, .prev-fcard .prev-arrowc { transition: none; }
 }
 
 /* compare: clear-all text button */
@@ -821,3 +819,15 @@
 
 @keyframes prev-assist-up { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .prev-assist-panel { animation: none; } }
+
+/* ── Money figures: equal-width digits so fee lists, totals and tables line up ──
+   (cost calculator, My family, school page fee rows, compare cells; the compare
+   cell .prev-ccell and the tables above already had it) */
+.prev :is(
+  .prev-cost-line .v, .prev-cost-total .n, .prev-cost-total small, .prev-cost-pills span,
+  .prev-kid-cost b, .prev-kid-cost small, .prev-kid-opt .v, .prev-kid-sib,
+  .prev-fam-total .n, .prev-fam-total .sub, .prev-fam-total .tags span,
+  .prev-fc-table td, .prev-fc-table td .v, .prev-fc-3y .prev-kv,
+  .prev-kv .v, .prev-graderow .f, .prev-graderow .s, .prev-accright,
+  .prev-feerow .p, .prev-fact b, .prev-ccell
+) { font-variant-numeric: tabular-nums; }

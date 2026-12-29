@@ -234,18 +234,17 @@
 .prev[data-look] .prev-cta .o { color: var(--n-amber-h); }
 .prev[data-look] .prev-cta p { color: var(--n-soft); }
 
-/* ── School card: the picture fills the top of the card edge to edge and
-      fades into the card colour; the card is as tall as its content ── */
+/* ── School card: the picture fills the top of the card edge to edge, whole
+      and sharp (no fade, no overlap); name and details sit below it on the
+      card colour. Hover changes only the outline colour, in both looks. ── */
 .prev[data-look] .prev-sgrid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
-.prev[data-look] .prev-lp { height: auto; padding: 0; justify-content: flex-start; background: var(--n-card); border-radius: 26px; color: var(--n-text); box-shadow: var(--n-sh-card); }
+.prev[data-look] .prev-lp { height: auto; padding: 0; justify-content: flex-start; background: var(--n-card); border: 1px solid var(--n-line); border-radius: 20px; color: var(--n-text); box-shadow: none; }
 .prev[data-look] .prev-lp::after { display: none; }
 .prev[data-look] .prev-lp .wm { position: relative; right: auto; top: auto; width: 100%; height: 184px; aspect-ratio: auto; flex-shrink: 0; overflow: hidden; background: var(--n-art); }
-.prev[data-look] .prev-lp .wm.nopic { display: grid; place-items: center; padding-bottom: 30px; background: var(--n-noart); }
+.prev[data-look] .prev-lp .wm.nopic { display: grid; place-items: center; background: var(--n-noart); }
 .prev[data-look] .prev-lp .wm img { width: 100%; height: 100%; object-fit: cover; filter: none; mix-blend-mode: normal; opacity: 1; }
-.prev[data-look] .prev-lp .wm::after { content: ''; position: absolute; inset: 0; background: var(--n-fade); pointer-events: none; }
 .prev[data-look] .prev-lp .wm .big { text-align: center; font-size: 92px; line-height: 1; letter-spacing: -.04em; color: var(--n-noart-fg); }
-.prev[data-look] .prev-lp:hover { transform: translateY(-4px); box-shadow: var(--n-sh-card-hover); }
-.prev[data-look] .prev-lp:hover .wm img { opacity: 1; transform: scale(1.04); }
+.prev[data-look] .prev-lp:hover { border-color: var(--n-line2); }
 .prev[data-look] :is(.prev-heart, .prev-cmpbtn) { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(var(--n-o),.22); background: rgba(var(--n-k),.68); color: var(--n-on-k); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .prev[data-look] .prev-heart:hover, .prev[data-look] .prev-heart.on { border-color: var(--n-amber); background: var(--n-heart-on); color: var(--n-amber); }
 .prev[data-look] .prev-cmpbtn { position: absolute; top: 14px; right: 60px; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
@@ -255,7 +254,7 @@
 .prev[data-look] .prev-lp :is(.rateB, .seatB) { height: 30px; padding: 0 11px; font-size: 12px; background: rgba(var(--n-k),.72); border: 1px solid rgba(var(--n-o),.2); color: var(--n-on-k2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .prev[data-look] .prev-lp .rateB svg { color: var(--n-amber); }
 .prev[data-look] .prev-lp .seatB { color: var(--n-mint); border-color: rgba(var(--n-mint-rgb),.55); }
-.prev[data-look] .prev-lp .base { margin-top: -34px; padding: 0 16px 16px; }
+.prev[data-look] .prev-lp .base { margin-top: 0; padding: 20px; }
 .prev[data-look] .prev-lp .bar { display: none; }
 .prev[data-look] .prev-lp .nm { margin: 0; padding-right: 46px; font-weight: 700; font-size: 20px; line-height: 1.25; letter-spacing: -.015em; color: var(--n-hi); }
 .prev[data-look] .prev-lp .meta { margin-top: 5px; font-size: 13.5px; gap: 6px; color: var(--n-soft); }
@@ -264,14 +263,17 @@
 .prev[data-look] .prev-lp .tg { height: 26px; padding: 0 9px; font-size: 11.5px; color: var(--n-tg-fg); background: var(--n-tg-bg); border: 1px solid rgba(var(--n-o),.16); }
 .prev[data-look] .prev-lp .tg i { box-shadow: var(--n-dot-glow); }
 /* "View school" becomes the round mint arrow beside the name (the text stays for screen readers) */
-.prev[data-look] .prev-lp .view { position: absolute; right: 16px; top: -3px; width: 36px; height: 36px; border-radius: 50%; justify-content: center; gap: 0; font-size: 0; background: var(--n-mint-fill); color: var(--n-mint-ink); box-shadow: 0 0 18px rgba(63,224,181,.45); }
+.prev[data-look] .prev-lp .view { position: absolute; right: 20px; top: 14px; width: 36px; height: 36px; border-radius: 50%; justify-content: center; gap: 0; font-size: 0; background: var(--n-mint-fill); color: var(--n-mint-ink); box-shadow: 0 0 18px rgba(63,224,181,.45); }
 
 /* ── School page ── */
-.prev[data-look] .prev-dhero { min-height: 440px; border-radius: 30px; background: var(--n-card); box-shadow: var(--n-sh-hero); }
-.prev[data-look] .prev-dhero .bg { height: 74%; background: var(--n-art); }
-.prev[data-look] .prev-dhero .mono { position: absolute; left: 0; right: 0; top: 0; height: 66%; display: grid; place-items: center; background: var(--n-noart); font-family: var(--font-poppins); font-weight: 800; font-size: clamp(96px, 16vw, 150px); line-height: 1; color: var(--n-noart-fg); }
-.prev[data-look] .prev-dhero .scrim { background: var(--n-hero-fade); }
-.prev[data-look] .prev-dhero .inner { padding: 22px; color: var(--n-hi); }
+/* the picture (or the school's initial) is a block of its own at the top, edge to
+   edge, no fade; the name, area and stars sit below it on the card colour. The
+   back and heart buttons stay over the picture's top corners. */
+.prev[data-look] .prev-dhero { min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; border-radius: 30px; background: var(--n-card); box-shadow: var(--n-sh-hero); }
+.prev[data-look] .prev-dhero .bg { position: relative; inset: auto; width: 100%; height: 280px; flex: none; background: var(--n-art); }
+.prev[data-look] .prev-dhero .mono { position: relative; left: auto; right: auto; top: auto; flex: none; width: 100%; height: 280px; display: grid; place-items: center; background: var(--n-noart); font-family: var(--font-poppins); font-weight: 800; font-size: clamp(96px, 16vw, 150px); line-height: 1; color: var(--n-noart-fg); }
+.prev[data-look] .prev-dhero .scrim { display: none; }
+.prev[data-look] .prev-dhero .inner { padding: 20px 22px 22px; color: var(--n-hi); }
 .prev[data-look] .prev-dhero h1 { letter-spacing: -.025em; }
 .prev[data-look] .prev-dhero .area { opacity: 1; color: var(--n-soft); font-weight: 600; }
 .prev[data-look] .prev-dhero .area svg { color: var(--n-mint-ic); flex-shrink: 0; }
@@ -326,8 +328,7 @@
 .prev[data-look] .prev-chead { display: flex; flex: 1 1 0; flex-direction: column; padding: 0 0 12px; overflow: hidden; text-align: left; border: 1px solid var(--n-line); border-radius: 20px; background: var(--n-card); }
 .prev[data-look] .prev-chead :is(img, .mono) { width: 100%; height: 112px; margin: 0; border-radius: 0; object-fit: cover; background: var(--n-art); }
 .prev[data-look] .prev-chead .mono { background: var(--n-noart); color: var(--n-noart-fg); font-size: 44px; }
-.prev[data-look] .prev-chead::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 112px; background: var(--n-fade); pointer-events: none; }
-.prev[data-look] .prev-chead .nm { position: relative; z-index: 1; display: block; margin-top: -20px; padding: 0 12px; font-size: 14px; color: var(--n-hi); }
+.prev[data-look] .prev-chead .nm { position: relative; z-index: 1; display: block; margin-top: 10px; padding: 0 12px; font-size: 14px; color: var(--n-hi); }
 .prev[data-look] .prev-chead .rm { z-index: 2; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(var(--n-k),.72); border: 1px solid rgba(var(--n-o),.22); color: var(--n-on-k); }
 .prev[data-look] .prev-chead .rm:hover { color: var(--n-amber); border-color: var(--n-amber); }
 .prev[data-look] .prev-clearall:hover { color: var(--n-amber); }
@@ -401,7 +402,7 @@
 /* wide screens: the school page keeps a reading-width column so the hero picture is not cropped to a thin band */
 @media (min-width: 861px) {
   .prev[data-look] .prev-section > .prev-c:has(> .prev-dhero) { max-width: 880px; }
-  .prev[data-look] .prev-dhero { min-height: 520px; }
+  .prev[data-look] .prev-dhero .bg, .prev[data-look] .prev-dhero .mono { height: 320px; }
 }
 @media (max-width: 860px) {
   .prev[data-look] .prev-section > .prev-c, .prev[data-look] .prev-footer > .prev-c { padding: 0 16px; }
@@ -412,7 +413,8 @@
   .prev[data-look] .prev-tool { border-radius: 20px; }
 }
 @media (max-width: 600px) {
-  .prev[data-look] .prev-dhero { min-height: 400px; border-radius: 26px; }
+  .prev[data-look] .prev-dhero { border-radius: 26px; }
+  .prev[data-look] .prev-dhero .bg, .prev[data-look] .prev-dhero .mono { height: 220px; }
   .prev[data-look] .prev-dstages { padding: 16px 4px 14px; }
   .prev[data-look] .prev-dstages span { font-size: 10.5px; letter-spacing: -.01em; overflow-wrap: normal; }
   .prev[data-look] .prev-dbtn { min-width: 0; padding: 12px 8px; font-size: 14px; }
@@ -422,7 +424,6 @@
   .prev[data-look] .prev-ctable { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .prev[data-look] .prev-lp:hover { transform: none; box-shadow: var(--n-sh-card-still); }
-  .prev[data-look] .prev-lp:hover .wm img { transform: none; }
+  .prev[data-look] .prev-lp { transition: none; }
   .prev[data-look] .prev-cmpbtn { transition: none; }
 }
