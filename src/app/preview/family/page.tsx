@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Lock, Pencil, Plus, RotateCw, Scale, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
+import { useI18n } from '@/i18n/I18nProvider'
 import SchoolThumb from '../components/SchoolThumb'
 import { ChildPayload, ChildSaved, ImportItem, ServerChild } from '@/lib/childrenApi'
 import { Child, SchoolCostInfo, familyTotals, feeKey, num } from '../lib/cost'
@@ -26,20 +27,21 @@ import '../children.css'
 const AV = ['#F4961E', '#1F8A78', '#5B4FA8', '#B4581A', '#2E6F95']
 type Opt = { schoolID: number; schoolName: string; schoolImgURL?: string }
 type Note = { kind: 'ok' | 'err'; text: string } | null
+type TFn = ReturnType<typeof useI18n>['t']
 
-const count = new Intl.NumberFormat('en-GB')
-const plural = (n: number, one: string, many: string) => `${count.format(n)} ${n === 1 ? one : many}`
 const tally = (v: unknown): number => (Array.isArray(v) ? v.length : Number(v) || 0)
 
-function savedNote(d: ChildSaved): string {
-  let s = d.gradeChanged && d.child ? `Saved. The grade is now ${gradeOf(d.child) ?? 'not set'}.` : 'Saved.'
+function savedNote(d: ChildSaved, t: TFn): string {
   const raw: unknown = d.alertsDeactivated
-  const n = Array.isArray(raw) ? raw.length : typeof raw === 'number' ? raw : raw ? 1 : 0
-  if (n > 0) s += ` ${n > 1 ? `${count.format(n)} seat alerts` : 'A seat alert'} for the old grade ${n > 1 ? 'were' : 'was'} switched off. To watch the new grade, choose Notify me on the school's Fees tab.`
-  return s
+  const cnt = Array.isArray(raw) ? raw.length : typeof raw === 'number' ? raw : raw ? 1 : 0
+  const changed = !!(d.gradeChanged && d.child)
+  const grade = d.gradeChanged && d.child ? (gradeOf(d.child) ?? t('family.gradeNotSet')) : ''
+  if (cnt > 0) return t(changed ? 'family.savedGradeAlerts' : 'family.savedAlerts', { count: cnt, grade })
+  return changed ? t('family.savedGrade', { grade }) : t('family.saved')
 }
 
 export default function FamilyPage() {
+  const { t, n: fmt } = useI18n()
   const { isAuthenticated, isLoading } = useAuth()
   const kids = useChildren(isAuthenticated)
   const [editing, setEditing] = useState<string | null>(null) // 'new' | childID
@@ -112,7 +114,7 @@ export default function FamilyPage() {
     return () => { alive = false }
   }, [costKids, infos, failed, isAuthenticated])
 
-  const retryFees = (schoolID: number) => setFailed((p) => { const n = { ...p }; delete n[schoolID]; return n })
+  const retryFees = (schoolID: number) => setFailed((p) => { const m = { ...p }; delete m[schoolID]; return m })
 
   const totals = useMemo(() => familyTotals(costKids, infos), [costKids, infos])
   const rowById = useMemo(() => Object.fromEntries(totals.rows.map((r) => [r.child.id, r])), [totals])
@@ -124,6 +126,7 @@ export default function FamilyPage() {
   // focus the safe choice when the remove confirmation opens
   useEffect(() => { if (confirmRm != null) keepRef.current?.focus() }, [confirmRm])
 
+  // r.message in the three handlers below comes from the children API layer: left as received
   const patch = async (c: ServerChild, p: ChildPayload) => {
     const r = await kids.update(c.childID, p)
     if (!r.ok) setNote({ kind: 'err', text: r.message })
@@ -133,11 +136,11 @@ export default function FamilyPage() {
     if (editing === 'new') {
       const r = await kids.create(payload)
       if (!r.ok) return r.message
-      setNote({ kind: 'ok', text: 'Child added.' })
+      setNote({ kind: 'ok', text: t('family.childAdded') })
     } else if (editChild) {
       const r = await kids.update(editChild.childID, payload)
       if (!r.ok) return r.message
-      setNote({ kind: 'ok', text: savedNote(r.data) })
+      setNote({ kind: 'ok', text: savedNote(r.data, t) })
     }
     go(null)
     return null
@@ -146,7 +149,7 @@ export default function FamilyPage() {
   const doRemove = async (c: ServerChild) => {
     const r = await kids.remove(c.childID)
     setConfirmRm(null)
-    setNote(r.ok ? { kind: 'ok', text: 'Removed.' } : { kind: 'err', text: r.message })
+    setNote(r.ok ? { kind: 'ok', text: t('family.removed') } : { kind: 'err', text: r.message })
   }
 
   const keepChild = (c: ServerChild) => {
@@ -168,10 +171,13 @@ export default function FamilyPage() {
     const left = loadChildren()
     setDevice(left)
     if (left.length === 0 && rej === 0) {
-      setNote({ kind: 'ok', text: 'Added to your account.' })
+      setNote({ kind: 'ok', text: t('family.addedToAccount') })
     } else {
       const stay = Math.max(left.length, rej)
-      const text = `${done > 0 ? `${count.format(done)} on your account. ` : ''}${plural(stay, 'child is', 'children are')} still saved on this device${rej > 0 ? `, ${count.format(rej)} could not be added` : '. Your account is full, so remove a child to add the rest'}.`
+      const key = done > 0
+        ? (rej > 0 ? 'family.importLeftDoneRej' : 'family.importLeftDone')
+        : (rej > 0 ? 'family.importLeftRej' : 'family.importLeft')
+      const text = t(key, { count: stay, done: fmt(done), rej: fmt(rej) })
       setNote({ kind: rej > 0 ? 'err' : 'ok', text })
     }
     return { ok: true, message: '' }
@@ -184,8 +190,8 @@ export default function FamilyPage() {
   const header = (
     <div className="prev-fam-head">
       <div>
-        <h1 className="prev-h2">My family</h1>
-        <p>Each child&apos;s school and grade, and what the whole family pays in a year.</p>
+        <h1 className="prev-h2">{t('family.title')}</h1>
+        <p>{t('family.intro')}</p>
       </div>
     </div>
   )
@@ -198,10 +204,10 @@ export default function FamilyPage() {
           <div className="prev-note">
             <span className="prev-note-ic"><Lock size={18} /></span>
             <div className="prev-note-txt">
-              <b>Sign in to save your children and see fees</b>
-              <p>It is free. Your children and their costs stay on your account.</p>
+              <b>{t('family.signInTitle')}</b>
+              <p>{t('family.signInText')}</p>
             </div>
-            <Link href="/preview/login?next=/preview/family" className="btnT">Sign in</Link>
+            <Link href="/preview/login?next=/preview/family" className="btnT">{t('family.signIn')}</Link>
           </div>
         </div>
       </section>
@@ -222,7 +228,7 @@ export default function FamilyPage() {
         {down && (
           <div className="prev-card prev-ch-down">
             <p className="prev-ch-err" role="alert">{kids.error}</p>
-            <div><button type="button" className="btnO" onClick={tryAgain} disabled={retrying}><RotateCw size={18} aria-hidden="true" /> {retrying ? 'Trying…' : 'Try again'}</button></div>
+            <div><button type="button" className="btnO" onClick={tryAgain} disabled={retrying}><RotateCw size={18} aria-hidden="true" /> {retrying ? t('family.tryingAgain') : t('family.tryAgain')}</button></div>
           </div>
         )}
 
@@ -234,13 +240,13 @@ export default function FamilyPage() {
             {!down && device.length > 0 && !snoozed && (
               <ImportDeviceChildren device={device} room={kids.maxChildren - kids.children.length} max={kids.maxChildren}
                 onImport={doImport} onSnooze={() => { snoozeImport(); setSnoozed(true) }}
-                onDelete={() => { clearDeviceChildren(); setDevice([]); setNote({ kind: 'ok', text: 'Deleted from this device.' }) }} />
+                onDelete={() => { clearDeviceChildren(); setDevice([]); setNote({ kind: 'ok', text: t('family.deletedDevice') }) }} />
             )}
 
             {!down && kids.children.length === 0 && (
               <div className="prev-card prev-ch-empty">
-                <p>No children yet.</p>
-                <button type="button" className="btnO" onClick={() => go('new')}><Plus size={18} /> Add a child</button>
+                <p>{t('family.empty')}</p>
+                <button type="button" className="btnO" onClick={() => go('new')}><Plus size={18} /> {t('family.addChild')}</button>
               </div>
             )}
 
@@ -261,52 +267,52 @@ export default function FamilyPage() {
                       <div className="prev-ch-line">
                         {g
                           ? <span className="prev-ch-grade">{g} · {kids.academicYear}</span>
-                          : <span className="prev-ch-grade none">No grade yet</span>}
-                        {g && isOverride(c) && <span className="prev-ch-own">Your choice</span>}
-                        {g && !isOverride(c) && !kids.gradeRuleConfirmed && <span className="prev-est">estimate</span>}
+                          : <span className="prev-ch-grade none">{t('family.noGrade')}</span>}
+                        {g && isOverride(c) && <span className="prev-ch-own">{t('family.yourChoice')}</span>}
+                        {g && !isOverride(c) && !kids.gradeRuleConfirmed && <span className="prev-est">{t('family.estimate')}</span>}
                       </div>
                       <div className="prev-kid-schoolrow">
                       {(() => { const sc = schools.find((s) => s.schoolID === c.targetSchoolID); return sc ? <SchoolThumb src={sc.schoolImgURL} name={sc.schoolName} size={40} /> : null })()}
-                      <select className="prev-select prev-kid-school" value={c.targetSchoolID ?? ''} aria-label={`School for ${name}`} name={`school-${c.childID}`} autoComplete="off"
+                      <select className="prev-select prev-kid-school" value={c.targetSchoolID ?? ''} aria-label={t('family.schoolFor', { name })} name={`school-${c.childID}`} autoComplete="off"
                         onChange={(e) => patch(c, { targetSchoolID: e.target.value ? Number(e.target.value) : null, extras: { ...(c.extras || {}), on: {} } })}>
-                        <option value="">Choose a school…</option>
-                        {c.targetSchoolID != null && !schools.some((s) => s.schoolID === c.targetSchoolID) && <option value={c.targetSchoolID}>{rowById[String(c.childID)]?.info?.schoolName || 'Chosen school'}</option>}
+                        <option value="">{t('family.chooseSchool')}</option>
+                        {c.targetSchoolID != null && !schools.some((s) => s.schoolID === c.targetSchoolID) && <option value={c.targetSchoolID}>{rowById[String(c.childID)]?.info?.schoolName || t('family.chosenSchool')}</option>}
                         {schools.map((s) => <option key={s.schoolID} value={s.schoolID}>{s.schoolName}</option>)}
                       </select>
                       </div>
                     </div>
                     <div className="prev-kid-cost" aria-live="polite">
                       {r?.cost
-                        ? <><b>{num(r.cost.perYear)}</b><small>KWD a year</small></>
+                        ? <><b>{num(r.cost.perYear)}</b><small>{t('family.costPerYear', { currency: t('common.kwd') })}</small></>
                         : sid != null && g
                           ? r?.notPublished
-                            ? <small>Not published for {g}</small>
+                            ? <small>{t('family.notPublishedFor', { grade: g })}</small>
                             : lookupFailed
-                              ? <small>Fees not available</small>
-                              : <small>Loading…</small>
+                              ? <small>{t('family.feesUnavailable')}</small>
+                              : <small>{t('family.loading')}</small>
                           : null}
                     </div>
                     <div className="prev-ch-acts">
-                      <button type="button" className="prev-ch-act" aria-label={`Edit ${name}`} onClick={() => go(String(c.childID))}><Pencil size={16} aria-hidden="true" /> Edit</button>
-                      <button type="button" id={`rm-${c.childID}`} className="prev-ch-act rm" aria-label={`Remove ${name}`} onClick={() => setConfirmRm(c.childID)}><Trash2 size={16} aria-hidden="true" /> Remove</button>
+                      <button type="button" className="prev-ch-act" aria-label={t('family.editAria', { name })} onClick={() => go(String(c.childID))}><Pencil size={16} aria-hidden="true" /> {t('family.edit')}</button>
+                      <button type="button" id={`rm-${c.childID}`} className="prev-ch-act rm" aria-label={t('family.removeAria', { name })} onClick={() => setConfirmRm(c.childID)}><Trash2 size={16} aria-hidden="true" /> {t('family.remove')}</button>
                     </div>
                   </div>
 
                   {confirmRm === c.childID && (
                     <div className="prev-kid-confirm" role="alert">
-                      Remove {name}? This removes the profile from your account. Seat alerts you set stay in your account.{' '}
-                      <Link href="/preview/saved" style={{ color: 'var(--teald)', fontWeight: 700, textDecoration: 'underline' }}>See your seat alerts</Link>
-                      <button type="button" className="yes" onClick={() => doRemove(c)}>Remove</button>
-                      <button type="button" className="no" ref={keepRef} onClick={() => keepChild(c)}>Keep</button>
+                      {t('family.removeConfirm', { name })}{' '}
+                      <Link href="/preview/saved" style={{ color: 'var(--teald)', fontWeight: 700, textDecoration: 'underline' }}>{t('family.seeAlerts')}</Link>
+                      <button type="button" className="yes" onClick={() => doRemove(c)}>{t('family.remove')}</button>
+                      <button type="button" className="no" ref={keepRef} onClick={() => keepChild(c)}>{t('family.keep')}</button>
                     </div>
                   )}
 
-                  {!g && <p className="prev-kid-note">Add a birth month or choose a grade to see the cost. <Link href={`/preview/family?child=${c.childID}`} style={{ color: 'var(--teald)', fontWeight: 700 }}>Edit {name}</Link></p>}
-                  {r?.notPublished && <p className="prev-kid-note">{r.info?.schoolName} hasn&apos;t published fees for {g}, so {name} is not counted in the total.</p>}
+                  {!g && <p className="prev-kid-note">{t('family.needGradeNote')} <Link href={`/preview/family?child=${c.childID}`} style={{ color: 'var(--teald)', fontWeight: 700 }}>{t('family.editName', { name })}</Link></p>}
+                  {r?.notPublished && <p className="prev-kid-note">{t('family.notPublishedNote', { school: r.info?.schoolName ?? '', grade: g ?? '', name })}</p>}
                   {lookupFailed && sid != null && (
                     <p className="prev-kid-note">
-                      Fees could not be loaded for this school, or it has not published them. {name} is not counted in the total.{' '}
-                      <button type="button" className="prev-ch-act retry" aria-label={`Try again to load fees for ${name}`} onClick={() => retryFees(sid)}><RotateCw size={16} aria-hidden="true" /> Try again</button>
+                      {t('family.feesFailedNote', { name })}{' '}
+                      <button type="button" className="prev-ch-act retry" aria-label={t('family.tryAgainAria', { name })} onClick={() => retryFees(sid)}><RotateCw size={16} aria-hidden="true" /> {t('family.tryAgain')}</button>
                     </p>
                   )}
 
@@ -314,15 +320,15 @@ export default function FamilyPage() {
                     const k = feeKey(x); const active = !!on[k]
                     return (
                       <div key={k} className={`prev-kid-opt${active ? '' : ' off'}`}>
-                        <span className="l"><FeeSwitch checked={active} label={`${x.label} for ${name}`} onChange={(v) => patch(c, { extras: { ...(c.extras || {}), on: { ...on, [k]: v } } })} />{x.label}</span>
+                        <span className="l"><FeeSwitch checked={active} label={t('family.extraFor', { label: x.label, name })} onChange={(v) => patch(c, { extras: { ...(c.extras || {}), on: { ...on, [k]: v } } })} />{x.label}</span>
                         <span className="v">{num(x.amount)}</span>
                       </div>
                     )
                   })}
                   {r?.cost && r.isSibling && r.cost.discount > 0 && (
-                    <div className="prev-kid-sib"><span>Sibling discount −{r.info?.siblingDiscountPct}% on tuition</span><span>−{num(r.cost.discount)}</span></div>
+                    <div className="prev-kid-sib"><span>{t('family.siblingDiscount', { pct: r.info?.siblingDiscountPct ?? '' })}</span><span>−{num(r.cost.discount)}</span></div>
                   )}
-                  {r?.cost && !r.cost.hasExtras && <p className="prev-kid-note">Tuition only. This school hasn&apos;t listed its other charges yet.</p>}
+                  {r?.cost && !r.cost.hasExtras && <p className="prev-kid-note">{t('family.tuitionOnly')}</p>}
                 </div>
               )
             })}
@@ -330,34 +336,34 @@ export default function FamilyPage() {
             {!down && kids.children.length > 0 && (
               <div style={{ margin: '4px 0 16px' }}>
                 {atMax
-                  ? <p className="prev-ch-hint">You have {count.format(kids.maxChildren)} children, the most an account can hold.</p>
-                  : <button type="button" className="btnO" onClick={() => go('new')}><Plus size={18} /> Add a child</button>}
-                <p className="prev-ch-consent">Stored on your account: nickname, birth month and year, grade. Delete any time.</p>
+                  ? <p className="prev-ch-hint">{t('family.maxChildren', { count: fmt(kids.maxChildren) })}</p>
+                  : <button type="button" className="btnO" onClick={() => go('new')}><Plus size={18} /> {t('family.addChild')}</button>}
+                <p className="prev-ch-consent">{t('family.consent')}</p>
               </div>
             )}
 
             {kids.children.length > 0 && (
               <div className="prev-fam-total">
-                <div className="k">Whole family · per year</div>
+                <div className="k">{t('family.totalLabel')}</div>
                 <div className="row">
                   <div>
-                    {complete && totals.oneTime > 0 && <div className="sub">First year {num(totals.firstYear)} KWD, including one-time fees</div>}
-                    {totals.noSchool > 0 && <div className="sub warn">{plural(totals.noSchool, 'child has', 'children have')} no school chosen</div>}
-                    {unpublished > 0 && <div className="sub warn">{plural(unpublished, 'child has', 'children have')} fees that are not published or could not load</div>}
-                    {pending > 0 && <div className="sub">Loading fees…</div>}
-                    {noGrade > 0 && <div className="sub warn">{plural(noGrade, 'child has', 'children have')} no grade yet</div>}
-                    {!complete && <div className="sub">The yearly total shows once every child has a school, a grade and published fees.</div>}
+                    {complete && totals.oneTime > 0 && <div className="sub">{t('family.firstYear', { amount: num(totals.firstYear), currency: t('common.kwd') })}</div>}
+                    {totals.noSchool > 0 && <div className="sub warn">{t('family.noSchool', { count: totals.noSchool })}</div>}
+                    {unpublished > 0 && <div className="sub warn">{t('family.unpublished', { count: unpublished })}</div>}
+                    {pending > 0 && <div className="sub">{t('family.loadingFees')}</div>}
+                    {noGrade > 0 && <div className="sub warn">{t('family.noGradeCount', { count: noGrade })}</div>}
+                    {!complete && <div className="sub">{t('family.totalPending')}</div>}
                   </div>
-                  <div className="n" aria-live="polite">{complete ? <>{num(totals.perYear)}<i> KWD</i></> : '—'}</div>
+                  <div className="n" aria-live="polite">{complete ? <>{num(totals.perYear)}<i>{' '}{t('common.kwd')}</i></> : '—'}</div>
                 </div>
                 {complete && (
                   <div className="tags">
-                    <span>≈ {num(totals.perMonth)} KWD a month</span>
-                    <span>Tuition {num(totals.tuition - totals.discount)} + extras {num(totals.extras)}</span>
-                    {totals.discount > 0 && <span>Siblings save {num(totals.discount)}</span>}
+                    <span>{t('family.perMonth', { amount: num(totals.perMonth), currency: t('common.kwd') })}</span>
+                    <span>{t('family.tuitionExtras', { tuition: num(totals.tuition - totals.discount), extras: num(totals.extras) })}</span>
+                    {totals.discount > 0 && <span>{t('family.siblingsSave', { amount: num(totals.discount) })}</span>}
                   </div>
                 )}
-                <Link href="/preview/family/compare" className="btnT go"><Scale size={16} /> Compare With Another School</Link>
+                <Link href="/preview/family/compare" className="btnT go"><Scale size={16} /> {t('family.compareCta')}</Link>
               </div>
             )}
           </>
