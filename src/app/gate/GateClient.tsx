@@ -1,31 +1,33 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // LOOK 1 of the Coming-soon mock-up: request form, "Request received", "Enter your code",
 // and "Enter your code" with an error. URL: #code = code step, no hash = request form.
 type Step = 'request' | 'received' | 'code'
 
-const COPY = {
-  lead: 'A free guide for parents in Kuwait to find and compare private schools and nurseries',
-  requestErrInvalid: 'Please enter your name and a valid email address.',
-  requestErrDown: 'We could not send your request. Check your connection and try again.', // assumption
-  codeErr: 'That code was not accepted. Check it and try again, or request a new one',
-  codeErrDown: 'We could not check your code. Please try again in a moment.', // assumption
-}
-
 function Brand() {
+  const { t } = useI18n()
   return (
     <div className="g-brand">
       {/* both marks are in public/; CSS shows the one for the current look */}
       <img className="g-mark g-mark-night" src="/mark-night.svg" alt="" />
       <img className="g-mark g-mark-day" src="/mark-day.svg" alt="" />
-      <span className="g-word">Smart School Selection</span>
+      <span className="g-word">{t('gate.brand')}</span>
     </div>
   )
 }
 
 export default function GateClient() {
+  const { t } = useI18n()
+  const COPY = {
+    lead: t('gate.lead'),
+    requestErrInvalid: t('gate.requestErrInvalid'),
+    requestErrDown: t('gate.requestErrDown'), // assumption
+    codeErr: t('gate.codeErr'),
+    codeErrDown: t('gate.codeErrDown'), // assumption
+  }
   const [step, setStep] = useState<Step>('request')
   const [busy, setBusy] = useState(false)
   const [requestErr, setRequestErr] = useState('')
@@ -129,7 +131,7 @@ export default function GateClient() {
         {step === 'request' ? (
           <div className="g-copy">
             <Brand />
-            <h1 className="g-h1">Coming soon</h1>
+            <h1 className="g-h1">{t('gate.comingSoon')}</h1>
             <p className="g-lead">{COPY.lead}</p>
           </div>
         ) : (
@@ -138,45 +140,45 @@ export default function GateClient() {
 
         {step === 'request' && (
           <div className="g-panel">
-            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>Request access</h2>
+            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>{t('gate.requestAccess')}</h2>
             <form onSubmit={onRequest} aria-labelledby="g-h">
               <div className="g-field">
-                <label htmlFor="g-name">Name (required)</label>
+                <label htmlFor="g-name">{t('gate.nameLabel')}</label>
                 <input id="g-name" name="name" type="text" autoComplete="name" maxLength={80} required />
               </div>
               <div className="g-field">
-                <label htmlFor="g-email">Email (required)</label>
+                <label htmlFor="g-email">{t('gate.emailLabel')}</label>
                 <input id="g-email" name="email" type="email" autoComplete="email" inputMode="email" maxLength={120} required
                   aria-invalid={requestErr ? true : undefined} aria-describedby={requestErr ? 'g-rerr' : undefined} />
               </div>
               {/* hidden trap for robots: people never see or fill it */}
               <div className="g-trap" aria-hidden="true">
-                <label htmlFor="g-web">Leave this empty</label>
+                <label htmlFor="g-web">{t('gate.trapLabel')}</label>
                 <input id="g-web" name="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
               {requestErr && <div className="g-err" id="g-rerr" role="alert">{requestErr}</div>}
-              <p className="g-note">We will email you a code to enter the site. It is free</p>
-              <button className="g-btn g-orange" type="submit" disabled={busy}>Send my request</button>
+              <p className="g-note">{t('gate.note')}</p>
+              <button className="g-btn g-orange" type="submit" disabled={busy}>{t('gate.send')}</button>
             </form>
-            <a className="g-textlink" {...link('#code', 'code')}>I already have a code</a>
+            <a className="g-textlink" {...link('#code', 'code')}>{t('gate.haveCode')}</a>
           </div>
         )}
 
         {step === 'received' && (
           <div className="g-panel" role="status">
-            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>Request received</h2>
-            <p>We will email a code to the address you gave. If nothing arrives, check your spam folder, then send your request again with the same address</p>
-            <a className="g-btn g-ghost g-gap" {...link('#code', 'code')}>Enter your code</a>
+            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>{t('gate.received')}</h2>
+            <p>{t('gate.receivedText')}</p>
+            <a className="g-btn g-ghost g-gap" {...link('#code', 'code')}>{t('gate.enterCode')}</a>
           </div>
         )}
 
         {step === 'code' && (
           <div className="g-panel">
-            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>Enter your code</h2>
+            <h2 id="g-h" className="g-h2" tabIndex={-1} ref={headingRef}>{t('gate.enterCode')}</h2>
             <form onSubmit={onRedeem} aria-labelledby="g-h">
               <div className="g-field">
-                <label htmlFor="g-code">One-time code (required)</label>
-                <p className="g-hint" id="g-chint">Use the code from our email</p>
+                <label htmlFor="g-code">{t('gate.codeLabel')}</label>
+                <p className="g-hint" id="g-chint">{t('gate.codeHint')}</p>
                 <input id="g-code" name="code" type="text" autoComplete="one-time-code" autoCapitalize="characters"
                   spellCheck={false} required ref={codeRef}
                   aria-invalid={codeErr ? true : undefined}
@@ -186,13 +188,13 @@ export default function GateClient() {
                 <div className="g-err" id="g-cerr" role="alert">
                   {codeErr}
                   {codeErr === COPY.codeErr && (
-                    <a className="g-textlink g-block" {...link('', 'request')}>Request a new code</a>
+                    <a className="g-textlink g-block" {...link('', 'request')}>{t('gate.requestNew')}</a>
                   )}
                 </div>
               )}
-              <button className="g-btn g-orange" type="submit" disabled={busy}>Enter the site</button>
+              <button className="g-btn g-orange" type="submit" disabled={busy}>{t('gate.enterSite')}</button>
             </form>
-            <a className="g-textlink" {...link('', 'request')}>Back to request access</a>
+            <a className="g-textlink" {...link('', 'request')}>{t('gate.back')}</a>
           </div>
         )}
       </section>
