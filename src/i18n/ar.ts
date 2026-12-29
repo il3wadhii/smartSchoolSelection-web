@@ -4,10 +4,10 @@
 //  - Say exactly what English says, add nothing. Keep {placeholders}, *asterisks* and <tags> as they are.
 //  - Digits stay Western (0-9); do not write Arabic-Indic digits.
 //  - Plurals: fill key.one and key.other; you may ADD key.zero / key.two / key.few / key.many
-//    (extra plural keys are allowed by src/i18n/dict.test.ts).
+//    (the `& Record<string, string>` below and src/i18n/dict.test.ts both allow these extra plural forms).
 import type { DictKey } from './en'
 
-export const ar: Record<DictKey, string> = {
+export const ar: Record<DictKey, string> & Record<string, string> = {
   // ── Shared ─────────────────────────────────────────────────────────────
   'common.kwd': '',
 
