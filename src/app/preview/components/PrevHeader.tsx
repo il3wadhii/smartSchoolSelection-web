@@ -4,11 +4,14 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { useI18n } from '@/i18n/I18nProvider'
+import LangSwitch from '@/i18n/LangSwitch'
 import { User, LogOut, Menu, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 
 export default function PrevHeader() {
   const { isAuthenticated, user, logout } = useAuth()
+  const { t } = useI18n()
   // narrow screens: the nav links live behind a menu button
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
@@ -20,48 +23,49 @@ export default function PrevHeader() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
   const NAV = [
-    ['/preview#schools', 'Find schools'],
-    ['/preview/map', 'Map'],
-    ['/preview/compare', 'Compare'],
-    ['/preview/saved', 'Saved'],
-    ['/preview/family', 'My family'],
+    ['/preview#schools', t('header.nav.find')],
+    ['/preview/map', t('header.nav.map')],
+    ['/preview/compare', t('header.nav.compare')],
+    ['/preview/saved', t('header.nav.saved')],
+    ['/preview/family', t('header.nav.family')],
   ] as const
 
   return (
     <header className="prev-header">
       <div className="prev-c row">
-        <Link href="/preview" className="prev-brand" aria-label="Smart School Selection home">
+        <Link href="/preview" className="prev-brand" aria-label={t('header.brandHome')}>
           {/* the S-pencil-book mark, straight on the header bar (no tile): one drawing per palette, same size and place */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="prev-logo-day" src="/mark-day.svg" alt="Smart School Selection logo" width={29} height={46} />
+          <img className="prev-logo-day" src="/mark-day.svg" alt={t('header.logoAlt')} width={29} height={46} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="prev-logo-night" src="/mark-night.svg" alt="Smart School Selection logo" width={29} height={46} />
+          <img className="prev-logo-night" src="/mark-night.svg" alt={t('header.logoAlt')} width={29} height={46} />
           <span className="wm">Smart School<small>SELECTION</small></span>
         </Link>
         <nav className="prev-nav">
           {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
         <div className="prev-actions">
+          <LangSwitch />
           <ThemeToggle />
           {isAuthenticated ? (
             <>
               <Link href="/profile" className="prev-signin">
-                <User size={16} /> {user?.name ? user.name.split(' ')[0] : 'Account'}
+                <User size={16} /> {user?.name ? user.name.split(' ')[0] : t('header.account')}
               </Link>
               <button type="button" onClick={logout} className="btnT prev-signout">
-                <LogOut size={15} /> Sign out
+                <LogOut size={15} /> {t('header.signOut')}
               </button>
             </>
           ) : (
             <>
-              <Link href="/preview/login" className="prev-signin">Sign in</Link>
-              <Link href="/preview/signup" className="btnT">Sign up free</Link>
+              <Link href="/preview/login" className="prev-signin">{t('header.signIn')}</Link>
+              <Link href="/preview/signup" className="btnT">{t('header.signUp')}</Link>
             </>
           )}
           <button
             type="button"
             className="prev-menubtn"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t('header.menu.close') : t('header.menu.open')}
             aria-expanded={menuOpen}
             aria-controls="prev-mnav"
             onClick={() => setMenuOpen((o) => !o)}
@@ -71,17 +75,17 @@ export default function PrevHeader() {
         </div>
       </div>
       {menuOpen && (
-        <nav id="prev-mnav" className="prev-mnav" aria-label="Menu">
+        <nav id="prev-mnav" className="prev-mnav" aria-label={t('header.menu.label')}>
           <div className="prev-c">
             {NAV.map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>
             ))}
             {isAuthenticated ? (
               <Link href="/profile" onClick={() => setMenuOpen(false)} className="acct">
-                {user?.name ? user.name.split(' ')[0] : 'Account'}
+                {user?.name ? user.name.split(' ')[0] : t('header.account')}
               </Link>
             ) : (
-              <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">Sign in</Link>
+              <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">{t('header.signIn')}</Link>
             )}
           </div>
         </nav>
