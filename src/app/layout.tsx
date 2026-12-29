@@ -5,6 +5,9 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { CompareProvider } from '@/contexts/CompareContext'
 import { SavedProvider } from '@/contexts/SavedContext'
 import SiteShell from '@/components/SiteShell'
+import { I18nProvider } from '@/i18n/I18nProvider'
+import { ARABIC_ENABLED } from '@/i18n/config'
+import { langBootScript } from '@/lib/i18n'
 
 const nunito = Nunito_Sans({
   subsets: ['latin'],
@@ -36,19 +39,23 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    // lang/dir are set before first paint by the boot script (and kept by I18nProvider); English/ltr when Arabic is off
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <script dangerouslySetInnerHTML={{ __html: langBootScript(ARABIC_ENABLED) }} />
       </head>
       <body className={`${nunito.variable} ${fraunces.variable} font-sans`}>
-        <AuthProvider>
-          <CompareProvider>
-            <SavedProvider>
-            <SiteShell>{children}</SiteShell>
-            </SavedProvider>
-          </CompareProvider>
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <CompareProvider>
+              <SavedProvider>
+              <SiteShell>{children}</SiteShell>
+              </SavedProvider>
+            </CompareProvider>
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   )
