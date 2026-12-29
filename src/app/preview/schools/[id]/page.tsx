@@ -1,20 +1,21 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { readParam, writeParam } from '../../lib/urlState'
 import Link from 'next/link'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
 import { SchoolDetails, Rating } from '@/types'
-import { schoolStages, STAGE_LABEL, StageKey, stageGradeGroups, ALL_STAGES } from '@/lib/stages'
+import { schoolStages, StageKey, stageGradeGroups, ALL_STAGES } from '@/lib/stages'
 import SaveHeart from '../../components/SaveHeart'
 import CostCalculator from '../../components/CostCalculator'
 import NotifyMe from '../../components/NotifyMe'
 import { toCostInfo } from '../../lib/family'
-import { kwd } from '../../lib/cost'
+import { num } from '../../lib/cost'
 import { useChildren } from '../../lib/children'
 import { normGrade, useSeatAlerts } from '../../lib/seatAlerts'
 import { useAuth } from '@/contexts/AuthContext'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ArrowLeft, MapPin, Phone, Globe, Scale, Lock, ChevronDown, Star, Navigation, Bell } from 'lucide-react'
 
 const STAGE_DOT: Record<StageKey, string> = {
@@ -22,14 +23,19 @@ const STAGE_DOT: Record<StageKey, string> = {
 }
 
 type TabKey = 'info' | 'location' | 'fees' | 'reviews'
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'info', label: 'Info' },
-  { key: 'location', label: 'Location' },
-  { key: 'fees', label: 'Fees' },
-  { key: 'reviews', label: 'Reviews' },
+const TABS: { key: TabKey; labelKey: string }[] = [
+  { key: 'info', labelKey: 'school.tab.info' },
+  { key: 'location', labelKey: 'school.tab.location' },
+  { key: 'fees', labelKey: 'school.tab.fees' },
+  { key: 'reviews', labelKey: 'school.tab.reviews' },
 ]
 
-const fmtDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+// Stage names (Preschool, KG, ...) are fixed UI words, so they are translated by stage key.
+const STAGE_KEY: Record<StageKey, string> = {
+  nur: 'school.stage.nur', kg: 'school.stage.kg', pri: 'school.stage.pri', int: 'school.stage.int', high: 'school.stage.high',
+}
+
+const MARK = '\u0001'
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
@@ -47,6 +53,7 @@ function Stars({ value, empty = '#E3E1D6' }: { value: number; empty?: string }) 
 }
 
 export default function PreviewSchoolDetail() {
+  const { t, n, d } = useI18n()
   const params = useParams()
   const id = Number(params?.id)
   const { isAuthenticated } = useAuth()
@@ -63,17 +70,17 @@ export default function PreviewSchoolDetail() {
 
   // ?tab=fees deep-links a tab; the active tab is written back without navigation.
   useEffect(() => {
-    const t = readParam('tab')
-    if (TABS.some((x) => x.key === t)) setTab(t as TabKey)
+    const want = readParam('tab')
+    if (TABS.some((x) => x.key === want)) setTab(want as TabKey)
   }, [])
   const pickTab = (k: TabKey) => { setTab(k); writeParam('tab', k === 'info' ? null : k) }
   const onTabKey = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? -i : e.key === 'End' ? TABS.length - 1 - i : 0
-    if (!d) return
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'Home' ? -i : e.key === 'End' ? TABS.length - 1 - i : 0
+    if (!step) return
     e.preventDefault()
-    const n = (i + d + TABS.length) % TABS.length
-    pickTab(TABS[n].key)
-    ;(e.currentTarget.parentElement?.children[n] as HTMLElement | undefined)?.focus()
+    const next = (i + step + TABS.length) % TABS.length
+    pickTab(TABS[next].key)
+    ;(e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus()
   }
 
   useEffect(() => {
@@ -99,14 +106,18 @@ export default function PreviewSchoolDetail() {
   const stageGroups = useMemo(() => stageGradeGroups(school?.gradeFees, school?.availability), [school])
   const costInfo = useMemo(() => (school?.gradeFees?.length ? toCostInfo(school) : null), [school])
 
+  // "1,200.000 KWD" with the currency word from the dictionary; '—' when there is no figure
+  const money = (v: number | null | undefined) => (num(v) === '—' ? '—' : `${num(v)} ${t('common.kwd')}`)
+  const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+
   if (loading) {
     return <div className="prev-c" style={{ paddingTop: 30 }}><div className="prev-spinner" /></div>
   }
   if (!school) {
     return (
       <div className="prev-c prev-stub">
-        <h2 className="prev-h2">School not found</h2>
-        <Link href="/preview#schools" className="btnT" style={{ marginTop: 16 }}>Back to schools</Link>
+        <h2 className="prev-h2">{t('school.notFound.title')}</h2>
+        <Link href="/preview#schools" className="btnT" style={{ marginTop: 16 }}>{t('school.notFound.back')}</Link>
       </div>
     )
   }
@@ -120,6 +131,10 @@ export default function PreviewSchoolDetail() {
   const lat = (school as any).latitude ?? school.location?.latitude
   const lng = (school as any).longitude ?? school.location?.longitude
   const hasCoords = typeof lat === 'number' && typeof lng === 'number'
+  const classSize = school['Number of Student in class']
+  const noteParts = t('school.notify.note', { action: MARK }).split(MARK)
+  const noteBefore = noteParts[0]
+  const noteAfter = noteParts[1] ?? ''
 
   return (
     <section className="prev-section" style={{ paddingTop: 22 }}>
@@ -134,23 +149,23 @@ export default function PreviewSchoolDetail() {
             <span className="mono" aria-hidden="true">{(school.schoolName || 'S').trim()[0].toUpperCase()}</span>
           )}
           <span className="scrim" />
-          <Link href="/preview#schools" className="prev-dback" aria-label="Back to schools"><ArrowLeft size={18} /></Link>
+          <Link href="/preview#schools" className="prev-dback" aria-label={t('school.back.aria')}><ArrowLeft size={18} /></Link>
           <span className="prev-dsave"><SaveHeart id={school.schoolID} /></span>
           <div className="inner">
             <h1>{school.schoolName}</h1>
             <div className="area"><MapPin size={15} /> {school.Area}{school.system ? ` · ${school.system}` : ''}</div>
             <div className="rate">
               <Stars value={ratingNum} empty="rgba(255,255,255,.5)" />
-              <span>{reviewCount > 0 ? `${ratingNum.toFixed(1)} (${reviewCount} review${reviewCount === 1 ? '' : 's'})` : 'No reviews yet'}</span>
+              <span>{reviewCount > 0 ? t('school.hero.rating', { rating: n(ratingNum, oneDecimal), count: reviewCount }) : t('school.hero.noReviews')}</span>
             </div>
           </div>
         </div>
 
         {/* Action buttons: teal / ink only. Orange is kept for the one main action (Add this child). */}
         <div className="prev-dactions">
-          {phone && <a href={`tel:${phone}`} className="prev-dbtn t"><Phone size={17} /> Call</a>}
-          {url && <a href={url} target="_blank" rel="noopener noreferrer" className="prev-dbtn n"><Globe size={17} /> Website</a>}
-          <Link href="/preview/compare" className="prev-dbtn t"><Scale size={17} /> Compare</Link>
+          {phone && <a href={`tel:${phone}`} className="prev-dbtn t"><Phone size={17} /> {t('school.action.call')}</a>}
+          {url && <a href={url} target="_blank" rel="noopener noreferrer" className="prev-dbtn n"><Globe size={17} /> {t('school.action.website')}</a>}
+          <Link href="/preview/compare" className="prev-dbtn t"><Scale size={17} /> {t('school.action.compare')}</Link>
         </div>
 
         {/* Stage chips (brand signature) */}
@@ -159,16 +174,16 @@ export default function PreviewSchoolDetail() {
             {/* every stage is listed so the stage line can be drawn; the ones this school doesn't teach are dimmed */}
             {ALL_STAGES.map((k) => {
               const has = stages.includes(k)
-              return <span key={k} className={has ? undefined : 'off'} aria-hidden={has ? undefined : true}><i className={`sd-${k}`} style={{ background: STAGE_DOT[k] }} />{STAGE_LABEL[k]}</span>
+              return <span key={k} className={has ? undefined : 'off'} aria-hidden={has ? undefined : true}><i className={`sd-${k}`} style={{ background: STAGE_DOT[k] }} />{t(STAGE_KEY[k])}</span>
             })}
           </div>
         )}
 
         {/* Tabs */}
         <div className="prev-dtabs" role="tablist">
-          {TABS.map((t, i) => (
-            <button key={t.key} type="button" id={`tab-${t.key}`} role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`} tabIndex={tab === t.key ? 0 : -1} className={`prev-dtab${tab === t.key ? ' on' : ''}`} onClick={() => pickTab(t.key)} onKeyDown={(e) => onTabKey(e, i)}>
-              {t.label}
+          {TABS.map((tb, i) => (
+            <button key={tb.key} type="button" id={`tab-${tb.key}`} role="tab" aria-selected={tab === tb.key} aria-controls={`panel-${tb.key}`} tabIndex={tab === tb.key ? 0 : -1} className={`prev-dtab${tab === tb.key ? ' on' : ''}`} onClick={() => pickTab(tb.key)} onKeyDown={(e) => onTabKey(e, i)}>
+              {t(tb.labelKey)}
             </button>
           ))}
         </div>
@@ -178,22 +193,22 @@ export default function PreviewSchoolDetail() {
         {tab === 'info' && (
           <>
             <div className="prev-card prev-about">
-              <h3>About</h3>
-              <p>{school.about?.trim() || 'No description available for this school yet.'}</p>
+              <h3>{t('school.info.about')}</h3>
+              <p>{school.about?.trim() || t('school.info.noDescription')}</p>
             </div>
             <div className="prev-card">
-              <h3>Key Information</h3>
-              <div className="prev-kv"><span className="k">Educational Stage</span><span className="v">{school['Educational Stage'] || '—'}</span></div>
-              <div className="prev-kv"><span className="k">Curriculum</span><span className="v">{school.system || '—'}</span></div>
-              <div className="prev-kv"><span className="k">Languages</span><span className="v">{school.languages || '—'}</span></div>
-              <div className="prev-kv"><span className="k">Co-ed Status</span><span className="v">{school.coedStatus || '—'}</span></div>
-              <div className="prev-kv"><span className="k">Class Size</span><span className="v">{school['Number of Student in class'] ? `${school['Number of Student in class']} students` : '—'}</span></div>
+              <h3>{t('school.info.key')}</h3>
+              <div className="prev-kv"><span className="k">{t('school.info.stage')}</span><span className="v">{school['Educational Stage'] || '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.curriculum')}</span><span className="v">{school.system || '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.languages')}</span><span className="v">{school.languages || '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.coed')}</span><span className="v">{school.coedStatus || '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.classSize')}</span><span className="v">{classSize ? t('school.info.students', { count: classSize }) : '—'}</span></div>
             </div>
             <div className="prev-card prev-contact">
-              <h3>Contact Information</h3>
-              <div className="row"><div className="lbl">Address</div><div className="val">{school.address || '—'}</div></div>
-              <div className="row"><div className="lbl">Phone</div>{phone ? <a className="val link" href={`tel:${phone}`}>{phone}</a> : <div className="val">—</div>}</div>
-              <div className="row"><div className="lbl">Website</div>{url ? <a className="val link" href={url} target="_blank" rel="noopener noreferrer">{url}</a> : <div className="val">—</div>}</div>
+              <h3>{t('school.contact.title')}</h3>
+              <div className="row"><div className="lbl">{t('school.contact.address')}</div><div className="val">{school.address || '—'}</div></div>
+              <div className="row"><div className="lbl">{t('school.contact.phone')}</div>{phone ? <a className="val link" href={`tel:${phone}`}>{phone}</a> : <div className="val">—</div>}</div>
+              <div className="row"><div className="lbl">{t('school.contact.website')}</div>{url ? <a className="val link" href={url} target="_blank" rel="noopener noreferrer">{url}</a> : <div className="val">—</div>}</div>
             </div>
           </>
         )}
@@ -205,7 +220,7 @@ export default function PreviewSchoolDetail() {
               <div className="prev-mapwrap" style={{ height: 380 }}>
                 {showGmap ? (
                   <iframe
-                    title={`Map of ${school.schoolName}`}
+                    title={t('school.map.title', { name: school.schoolName })}
                     src={`https://www.google.com/maps?q=${lat},${lng}&z=15&hl=en&output=embed`}
                     style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
                     loading="lazy"
@@ -215,26 +230,26 @@ export default function PreviewSchoolDetail() {
                 ) : (
                   <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, textAlign: 'center' }}>
                     <button type="button" className="btnT" style={{ minHeight: 44 }} onClick={() => setShowGmap(true)}>
-                      <MapPin size={16} aria-hidden="true" /> Show Google map
+                      <MapPin size={16} aria-hidden="true" /> {t('school.map.show')}
                     </button>
-                    <p style={{ margin: 0, fontSize: 16, color: 'var(--muted)' }}>Loads Google Maps; Google may set cookies.</p>
+                    <p style={{ margin: 0, fontSize: 16, color: 'var(--muted)' }}>{t('school.map.cookies')}</p>
                   </div>
                 )}
               </div>
               <div className="prev-locfoot">
-                <div className="addr"><span className="k">Address</span><span className="v">{school.address || '—'}</span></div>
+                <div className="addr"><span className="k">{t('school.contact.address')}</span><span className="v">{school.address || '—'}</span></div>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="prev-dirbtn"
                 >
-                  <Navigation size={16} /> Direction
+                  <Navigation size={16} /> {t('school.map.direction')}
                 </a>
               </div>
             </div>
           ) : (
-            <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>Location not available for this school.</div>
+            <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>{t('school.map.unavailable')}</div>
           )
         )}
 
@@ -245,10 +260,10 @@ export default function PreviewSchoolDetail() {
               <div className="prev-note">
                 <span className="prev-note-ic"><Lock size={18} /></span>
                 <div className="prev-note-txt">
-                  <b>Sign in to see fees &amp; available seats</b>
-                  <p>Annual fees by grade and live open seats are free for parents — just create an account.</p>
+                  <b>{t('school.fees.signInTitle')}</b>
+                  <p>{t('school.fees.signInText')}</p>
                 </div>
-                <Link href={`/preview/login?next=/preview/schools/${school.schoolID}`} className="btnT">Sign in</Link>
+                <Link href={`/preview/login?next=/preview/schools/${school.schoolID}`} className="btnT">{t('school.fees.signIn')}</Link>
               </div>
             )}
 
@@ -259,22 +274,22 @@ export default function PreviewSchoolDetail() {
                   return (
                     <div key={g.key} className="prev-accitem">
                       <button type="button" className="prev-acchead" aria-expanded={isOpen} aria-controls={`acc-${g.key}`} onClick={() => setOpen((o) => ({ ...o, [g.key]: !o[g.key] }))}>
-                        <span className="prev-acctitle">{g.label}<span className="prev-accsub">{g.rows.length} grade{g.rows.length === 1 ? '' : 's'}</span></span>
+                        <span className="prev-acctitle">{t(STAGE_KEY[g.key as StageKey])}<span className="prev-accsub">{t('school.fees.gradeCount', { count: g.rows.length })}</span></span>
                         <span className="prev-accright">
-                          {g.feeFrom !== null && <span>from {kwd(g.feeFrom)} a year</span>}
-                          {g.seatsTotal !== null && <span className="seats">{g.seatsTotal} seats</span>}
+                          {g.feeFrom !== null && <span>{t('school.fees.from', { amount: num(g.feeFrom), currency: t('common.kwd') })}</span>}
+                          {g.seatsTotal !== null && <span className="seats">{t('school.fees.seatsTotal', { count: g.seatsTotal })}</span>}
                           <ChevronDown size={18} className={isOpen ? 'rot' : ''} />
                         </span>
                       </button>
                       {isOpen && (
                         <div className="prev-accbody" id={`acc-${g.key}`}>
-                          <div className="prev-gradehead"><span>Grade</span><span>Fees a year</span><span>Open seats</span></div>
+                          <div className="prev-gradehead"><span>{t('school.fees.colGrade')}</span><span>{t('school.fees.colFees')}</span><span>{t('school.fees.colSeats')}</span></div>
                           {g.rows.map((r) => (
                             <div key={r.grade} className="prev-graderow">
                               <span className="g">{r.grade}</span>
-                              <span className="f">{r.fees !== null ? kwd(r.fees) : '—'}</span>
+                              <span className="f">{r.fees !== null ? money(r.fees) : '—'}</span>
                               <div className="s">
-                                {r.seats === null ? '—' : r.seats > 0 ? <span className="ok">{r.seats} open</span> : <span className="full">Full</span>}
+                                {r.seats === null ? '—' : r.seats > 0 ? <span className="ok">{t('school.fees.open', { count: r.seats })}</span> : <span className="full">{t('school.fees.full')}</span>}
                                 {isAuthenticated && (r.seats === null || r.seats === 0) && normGrade(r.grade) && (
                                   <NotifyMe schoolID={school.schoolID} grade={r.grade} seatAlerts={seatAlerts} kids={kids} />
                                 )}
@@ -288,13 +303,13 @@ export default function PreviewSchoolDetail() {
                 })}
               </div>
             ) : isAuthenticated ? (
-              <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>No fees or seats published for this school yet.</div>
+              <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>{t('school.fees.none')}</div>
             ) : null}
 
             {isAuthenticated && stageGroups.some((g) => g.rows.some((r) => r.seats === null || r.seats === 0)) && (
               <p className="prev-notify-note" role="status">
                 <Bell size={14} aria-hidden="true" />
-                <span>Grade full? Open its stage and choose <b>Notify me</b>. We&apos;ll email you once when a seat opens.{seatAlerts.error && <span className="err"> {seatAlerts.error}</span>}</span>
+                <span>{noteBefore}<b>{t('school.notify.action')}</b>{noteAfter}{seatAlerts.error && <span className="err"> {seatAlerts.error}</span>}</span>
               </p>
             )}
 
@@ -306,25 +321,25 @@ export default function PreviewSchoolDetail() {
         {tab === 'reviews' && (
           <>
             <div className="prev-card prev-revsum">
-              <div className="big">{reviewCount > 0 ? ratingNum.toFixed(1) : '—'}</div>
+              <div className="big">{reviewCount > 0 ? n(ratingNum, oneDecimal) : '—'}</div>
               <div>
                 <Stars value={ratingNum} />
-                <div className="cnt">{reviewCount} review{reviewCount === 1 ? '' : 's'}</div>
+                <div className="cnt">{t('school.reviews.count', { count: reviewCount })}</div>
               </div>
             </div>
             {reviews.length > 0 ? (
               reviews.map((r, i) => (
                 <div key={r.ratingID ?? i} className="prev-card prev-revitem">
                   <div className="top">
-                    <span className="who">{r.userName || 'Parent'}</span>
+                    <span className="who">{r.userName || t('school.reviews.parent')}</span>
                     <Stars value={Number(r.rating) || 0} />
                   </div>
                   {r.comment && <p>{r.comment}</p>}
-                  {r.createdOn && <span className="date">{fmtDate.format(new Date(r.createdOn))}</span>}
+                  {r.createdOn && <span className="date">{d(new Date(r.createdOn), { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                 </div>
               ))
             ) : (
-              <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>No reviews yet — be the first to review this school.</div>
+              <div className="prev-card" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 600 }}>{t('school.reviews.none')}</div>
             )}
           </>
         )}
