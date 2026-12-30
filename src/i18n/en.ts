@@ -249,6 +249,7 @@ export const en = {
   'map.locate.unsupported': 'Your browser cannot share its location on this page.',
   'map.locate.shown': 'Showing your location',
   'map.locate.failed': 'Couldn’t get your location. Allow location access in your browser and try again.',
+  'map.locate.approx': 'Approximate location set · {city}',
   'map.locateAria': 'Show my current location',
   'map.myLocation': 'My location',
   'map.locateMe': 'Locate me',
