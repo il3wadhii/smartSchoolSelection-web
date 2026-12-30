@@ -43,7 +43,7 @@ const notListed = (r: FamilyRow | undefined): boolean => !r || !r.cost || r.notP
 const gapsOf = (t: FamilyTotals | null): string[] => (t ? t.rows.filter(notListed).map((r) => r.child.name) : [])
 
 export default function FamilyComparePage() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { isAuthenticated, isLoading } = useAuth()
   const kids = useChildren(isAuthenticated)
   // a child with no grade yet (no birth month and no chosen grade) cannot be costed
@@ -66,16 +66,17 @@ export default function FamilyComparePage() {
     if (first) setIds((p) => (p.a ? p : { ...p, a: first }))
   }, [kids.loaded, children])
 
+  // the school list follows the page language (names and images only are used here)
   useEffect(() => {
     let alive = true
-    schoolsAPI.list(1, 200).then((res) => {
+    schoolsAPI.list(1, 200, lang).then((res) => {
       if (alive && res.success && res.data) {
         const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName, schoolImgURL: s.schoolImgURL }))
         setSchools(list.sort((x, y) => x.schoolName.localeCompare(y.schoolName)))
       }
     }).catch(() => {})
     return () => { alive = false }
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     if (!isAuthenticated) return
