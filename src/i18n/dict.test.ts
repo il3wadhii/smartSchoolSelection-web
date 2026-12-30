@@ -49,7 +49,7 @@ for (const k of arKeys) {
 for (const k of enKeys) if (k.endsWith('.one')) assert.ok(`${k.slice(0, -4)}.other` in en, `${k} has no .other`);
 
 // 5. every literal t('key') / labelKey: 'key' in the code exists in English (a plural base counts)
-// The dictionary files themselves (en.ts, ar.ts, parts/*) are skipped: they hold examples in comments.
+// The dictionary files themselves (en.ts, ar.ts) are skipped: they hold examples in comments.
 // Comments in the other files are blanked before scanning, for the same reason.
 const roots = ['src/app/preview', 'src/app/gate', 'src/i18n'];
 const DICTIONARY_FILES = [join('src', 'i18n', 'en.ts'), join('src', 'i18n', 'ar.ts')];
@@ -58,7 +58,7 @@ const walk = (d: string) => {
   for (const n of readdirSync(d)) {
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.tsx?$/.test(n) && !/\.test\.ts$/.test(n) && !p.includes(join('src', 'i18n', 'parts')) && !DICTIONARY_FILES.includes(p)) files.push(p);
+    else if (/\.tsx?$/.test(n) && !/\.test\.ts$/.test(n) && !DICTIONARY_FILES.includes(p)) files.push(p);
   }
 };
 for (const r of roots) walk(r);
