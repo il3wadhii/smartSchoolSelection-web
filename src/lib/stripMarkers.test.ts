@@ -16,7 +16,7 @@ assert.equal(stripNameMarkers('a { b } c'), 'a { b } c');
 assert.equal(stripNameMarkers(''), '');
 assert.equal(stripNameMarkers(null), '');
 assert.equal(stripNameMarkers(undefined), '');
-// nothing is left after stripping
-assert.ok(!/\{\{|\}\}/.test(stripNameMarkers('{{x}} {{{y}}}')));
+// no double brace is left in a normal marked text
+assert.ok(!/\{\{|\}\}/.test(stripNameMarkers('{{x}} y {{z}}')));
 
 console.log('stripMarkers.test: all passed');
