@@ -85,7 +85,7 @@ export default function FamilyComparePage() {
       const id = ids[side]
       if (!id || infos[side]?.schoolID === id) return
       setLoading((l) => ({ ...l, [side]: true }))
-      fetchCostInfo(id).then((info) => {
+      fetchCostInfo(id, lang).then((info) => {
         if (!alive) return
         setInfos((p) => ({ ...p, [side]: info }))
         setLoading((l) => ({ ...l, [side]: false }))
