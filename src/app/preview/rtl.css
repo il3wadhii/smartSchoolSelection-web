@@ -3,7 +3,8 @@
    on the .prev wrapper later). No colours, no gradients, no shadows are changed here:
    Day / Night and the brand colours come from the other files untouched.
    LOAD ORDER: import this file LAST in layout.tsx, after trust.css (it overrides all four).
-   The only rules that are NOT scoped to rtl are the .prev-lang switch (section 7).
+   The only rules that are NOT scoped to rtl are the .prev-lang switch (section 7)
+   and one default-hide for .acct-up in the phone menu (section 8).
 
    ARABIC FONT: Cairo. The owner has not yet chosen between Cairo and IBM Plex Sans Arabic;
    we use Cairo. layout.tsx provides --font-cairo through next/font. Changing the font
@@ -221,3 +222,46 @@
 .prev[dir="rtl"] .prev-lang :is(button, a) { font-size: 14px; line-height: 1; }
 .prev[dir="rtl"] .prev-lang :is(button, a)[lang="ar"] { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .prev .prev-lang :is(button, a) { transition: none; } }
+
+/* ── 8. Arabic header: nothing wraps, the logo never leaves ─────────────────────
+   The header's own breakpoints (preview.css): nav hidden and menu button shown at <=860px,
+   wordmark hidden at <=600px, "Sign in" moved into the menu at <=480px.
+   Arabic words are wider than the English ones, so between 861 and 1300px the row is full.
+   Order of giving way: wordmark (<=1100) before anything else; gaps and the theme label first (<=1300).
+   Pixel values are estimates (not rendered): see report. Flat, no colours changed. */
+.prev[dir="rtl"] .prev-header :is(.prev-nav a, .prev-signin, .btnT, .prev-theme, .prev-theme .lbl, .prev-lang :is(button, a)) { white-space: nowrap; }
+.prev[dir="rtl"] .prev-header .row { gap: 12px; }
+.prev[dir="rtl"] .prev-header .prev-brand { flex: none; }
+.prev[dir="rtl"] .prev-header .prev-brand img { flex: none; min-width: 52px; }
+.prev[dir="rtl"] .prev-header .prev-nav { min-width: 0; }
+.prev[dir="rtl"] .prev-header .prev-actions { flex: none; }
+@media (min-width: 861px) and (max-width: 1300px) {
+  .prev[dir="rtl"] .prev-header .prev-nav { gap: 16px; }
+  .prev[dir="rtl"] .prev-header .prev-actions { gap: 8px; }
+  .prev[dir="rtl"] .prev-header .prev-theme .lbl { display: none; }   /* icon only; aria-label stays */
+  .prev[dir="rtl"] .prev-header .prev-theme { padding-inline: 4px; min-width: 44px; min-height: 44px; justify-content: center; }
+  .prev[dir="rtl"] .prev-header .btnT { padding-inline: 16px; }
+  .prev[dir="rtl"] .prev-header .prev-lang :is(button, a) { padding-inline: 10px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .prev[dir="rtl"] .prev-header .prev-brand .wm { display: none; }    /* logo stays, link keeps its aria-label */
+  .prev[dir="rtl"] .prev-header .prev-nav { gap: 12px; }
+}
+/* phones and small tablets: logo first, controls 44px, switch tighter */
+@media (max-width: 640px) {
+  .prev[dir="rtl"] .prev-header .row { gap: 8px; }
+  .prev[dir="rtl"] .prev-header .prev-actions { gap: 6px; }
+  .prev[dir="rtl"] .prev-header .prev-brand .wm { display: none; }    /* the brand text gives way first */
+  .prev[dir="rtl"] .prev-header .prev-lang { height: 46px; }
+  .prev[dir="rtl"] .prev-header .prev-lang :is(button, a) { height: 44px; min-width: 44px; padding-inline: 8px; }
+  .prev[dir="rtl"] .prev-header .prev-theme { min-width: 44px; min-height: 44px; justify-content: center; }
+  .prev[dir="rtl"] .prev-header .prev-theme .lbl { display: none; }
+  .prev[dir="rtl"] .prev-header .prev-menubtn { width: 44px; height: 44px; }
+  .prev[dir="rtl"] .prev-header .btnT { padding-inline: 12px; }
+}
+/* very narrow: the header Sign up button moves into the menu (Sign in already does, preview.css) */
+.prev .prev-mnav a.acct-up { display: none; }
+@media (max-width: 480px) {
+  .prev[dir="rtl"] .prev-header .prev-actions .btnT.prev-signup { display: none; }
+  .prev[dir="rtl"] .prev-mnav a.acct-up { display: block; }
+}
