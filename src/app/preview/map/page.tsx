@@ -31,7 +31,7 @@ function marked(text: string): React.ReactNode[] {
 }
 
 export default function PreviewMap() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const router = useRouter()
   const [schools, setSchools] = useState<School[]>([])
   const [loading, setLoading] = useState(true)
@@ -60,7 +60,7 @@ export default function PreviewMap() {
     let cancelled = false
     ;(async () => {
       try {
-        const res = await schoolsAPI.list(1, 200)
+        const res = await schoolsAPI.list(1, 200, lang)
         if (!cancelled && res.success && res.data) setSchools(res.data.schools || [])
       } catch {
         /* prototype */
@@ -69,7 +69,7 @@ export default function PreviewMap() {
       }
     })()
     return () => { cancelled = true }
-  }, [])
+  }, [lang])
 
   const filtered = useMemo(
     () =>
