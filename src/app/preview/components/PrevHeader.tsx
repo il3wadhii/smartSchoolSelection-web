@@ -12,7 +12,8 @@ import ThemeToggle from './ThemeToggle'
 export default function PrevHeader() {
   const { isAuthenticated, user, logout } = useAuth()
   const { t } = useI18n()
-  // narrow screens: the nav links live behind a menu button
+  // narrow screens: the nav links live behind a menu button (<=1200px); on phones and small
+  // tablets (<=860px) Sign in / Sign up / Account / Sign out live there too (glass.css, "Header fit")
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
   useEffect(() => { setMenuOpen(false) }, [pathname])
@@ -50,7 +51,7 @@ export default function PrevHeader() {
           {isAuthenticated ? (
             <>
               <Link href="/profile" className="prev-signin">
-                <User size={16} /> {user?.name ? user.name.split(' ')[0] : t('header.account')}
+                <User size={16} /> <span className="prev-signin-nm">{user?.name ? user.name.split(' ')[0] : t('header.account')}</span>
               </Link>
               <button type="button" onClick={logout} className="btnT prev-signout">
                 <LogOut size={15} /> {t('header.signOut')}
@@ -81,13 +82,18 @@ export default function PrevHeader() {
               <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>
             ))}
             {isAuthenticated ? (
-              <Link href="/profile" onClick={() => setMenuOpen(false)} className="acct">
-                {user?.name ? user.name.split(' ')[0] : t('header.account')}
-              </Link>
+              <>
+                <Link href="/profile" onClick={() => setMenuOpen(false)} className="acct">
+                  {user?.name ? user.name.split(' ')[0] : t('header.account')}
+                </Link>
+                {/* shown only <=860px (glass.css), where the header's Sign out button gives way to the menu button */}
+                <button type="button" className="acct-out" onClick={() => { setMenuOpen(false); logout() }}>
+                  {t('header.signOut')}
+                </button>
+              </>
             ) : (
               <>
                 <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">{t('header.signIn')}</Link>
-                {/* hidden everywhere except Arabic on phones (rtl.css), where the header's Sign up button gives way to the logo */}
                 <Link href="/preview/signup" onClick={() => setMenuOpen(false)} className="acct-up">{t('header.signUp')}</Link>
               </>
             )}
