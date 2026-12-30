@@ -34,6 +34,13 @@ export interface School {
   'Educational Stage': string
   'Number of Student in class': number
   Area: string
+  // English originals: only present when the list is asked with lang=ar (then the fields above are Arabic).
+  // Match / filter / group on `xEn ?? x`; show the translated field.
+  systemEn?: string
+  coedStatusEn?: string
+  areaEn?: string
+  educationalStageEn?: string
+  languagesEn?: string
   schoolImgURL?: string
   totalAvailableSeats?: number | null
   // List-endpoint extras (Roots redesign)
