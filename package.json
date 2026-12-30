@@ -7,7 +7,8 @@
     "dev": "next dev -p 3003",
     "build": "next build",
     "start": "next start -p 3003",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --experimental-strip-types src/i18n/dict.test.ts && node --experimental-strip-types src/lib/i18n.test.ts && node --experimental-strip-types src/lib/stripMarkers.test.ts && node --experimental-strip-types src/app/preview/lib/cost.test.ts"
   },
   "keywords": [
     "school",
