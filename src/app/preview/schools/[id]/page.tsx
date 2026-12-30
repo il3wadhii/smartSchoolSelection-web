@@ -123,7 +123,8 @@ export default function PreviewSchoolDetail() {
   }
 
   const logo = getImageUrl(school.schoolImgURL)
-  const stages = schoolStages(school['Educational Stage'])
+  // the stage chips are worked out from the English stored value (educationalStageEn exists only in Arabic responses)
+  const stages = schoolStages(school.educationalStageEn ?? school['Educational Stage'])
   const ratingNum = Number(school.rating?.average) || 0
   const reviewCount = school.rating?.totalReviews ?? reviews.length
   const url = school.URL
