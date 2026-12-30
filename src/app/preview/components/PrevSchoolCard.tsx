@@ -18,6 +18,8 @@ const STAGE_DOT: Record<StageKey, string> = {
 // picture fills the top of the card edge to edge and fades into the card
 // colour (navy at night, white by day). Colours come from night.css.
 // With no picture, or one that fails to load, the school's initial is shown.
+// Text that comes from the database (name, area, curriculum) is often English
+// inside an Arabic page: <bdi> isolates it so punctuation and the " · " do not jump sides.
 export default function PrevSchoolCard({ s }: { s: School }) {
   const { t } = useI18n()
   const logo = getImageUrl(s.schoolImgURL)
@@ -67,8 +69,8 @@ export default function PrevSchoolCard({ s }: { s: School }) {
 
       <div className="base">
         <div className="bar" />
-        <h3 className="nm">{s.schoolName}</h3>
-        <div className="meta"><MapPin size={13} /> {s.Area}{s.system ? ` · ${s.system}` : ''}</div>
+        <h3 className="nm"><bdi>{s.schoolName}</bdi></h3>
+        <div className="meta"><MapPin size={13} /> <bdi>{s.Area}</bdi>{s.system ? <>{' · '}<bdi>{s.system}</bdi></> : ''}</div>
         {stages.length > 0 && (
           <div className="chips">
             {stages.map((k) => (
