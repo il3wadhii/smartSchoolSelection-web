@@ -48,7 +48,7 @@ function initials(name: string) {
 }
 
 export default function PreviewCompare() {
-  const { t, n } = useI18n()
+  const { t, n, lang } = useI18n()
   const { compareIds, toggleCompare, removeCompare, clearCompare, maxReached } = useCompare()
   const [grade, setGrade] = useState('')
   const [allSchools, setAllSchools] = useState<Array<{ schoolID: number; schoolName: string; schoolImgURL?: string }>>([])
@@ -63,11 +63,11 @@ export default function PreviewCompare() {
 
   useEffect(() => {
     let cancelled = false
-    schoolsAPI.list(1, 200).then((res) => {
+    schoolsAPI.list(1, 200, lang).then((res) => {
       if (!cancelled && res.success && res.data) setAllSchools(res.data.schools || [])
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     if (compareIds.length < 2) { setSchools([]); return }
@@ -75,7 +75,7 @@ export default function PreviewCompare() {
     ;(async () => {
       setLoading(true); setError('')
       try {
-        const res = await schoolsAPI.compare(compareIds)
+        const res = await schoolsAPI.compare(compareIds, lang)
         if (!cancelled) {
           if (res.success && res.data) setSchools(res.data.schools || [])
           else setError(res.message || 'failed')
@@ -87,7 +87,7 @@ export default function PreviewCompare() {
       }
     })()
     return () => { cancelled = true }
-  }, [compareIds])
+  }, [compareIds, lang])
 
   const stageLabel: Record<StageKey, string> = {
     nur: t('compare.stage.nur'),
