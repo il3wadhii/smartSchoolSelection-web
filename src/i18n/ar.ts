@@ -262,6 +262,7 @@ export const ar: Record<DictKey, string> & Record<string, string> = {
   'map.locate.unsupported': 'لا يستطيع متصفحك مشاركة موقعك في هذه الصفحة.',
   'map.locate.shown': 'يتم عرض موقعك',
   'map.locate.failed': 'تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع في متصفحك وحاول مرة أخرى.',
+  'map.locate.approx': 'تم تحديد موقع تقريبي · {city}',
   'map.locateAria': 'إظهار موقعي الحالي',
   'map.myLocation': 'موقعي',
   'map.locateMe': 'حدّد موقعي',
