@@ -68,13 +68,16 @@ export default function PreviewHome() {
     () =>
       [...schools]
         .filter((s) => {
-          if (grade && !matchesGradeFilter(s['Educational Stage'], grade)) return false
+          // matching uses the English stored value (…En keys exist only in Arabic responses)
+          if (grade && !matchesGradeFilter(s.educationalStageEn ?? s['Educational Stage'], grade)) return false
           if (seatsOnly && !s.seatsPublished) return false
           if (search) {
             const q = search.toLowerCase()
+            // the area is searchable by what is shown (Arabic) and by its English original
             if (
               !s.schoolName.toLowerCase().includes(q) &&
               !s.Area?.toLowerCase().includes(q) &&
+              !s.areaEn?.toLowerCase().includes(q) &&
               !s.address?.toLowerCase().includes(q)
             )
               return false
