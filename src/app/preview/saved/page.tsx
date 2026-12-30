@@ -20,7 +20,7 @@ function marked(text: string, mode: 'u' | 'b'): React.ReactNode[] {
 }
 
 export default function PreviewSaved() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { savedIds } = useSaved()
   const { isAuthenticated } = useAuth()
   const seat = useSeatAlerts(isAuthenticated)
@@ -31,7 +31,7 @@ export default function PreviewSaved() {
     let cancelled = false
     ;(async () => {
       try {
-        const res = await schoolsAPI.list(1, 200)
+        const res = await schoolsAPI.list(1, 200, lang)
         if (!cancelled && res.success && res.data) setSchools(res.data.schools || [])
       } catch {
         /* prototype */
@@ -40,7 +40,7 @@ export default function PreviewSaved() {
       }
     })()
     return () => { cancelled = true }
-  }, [])
+  }, [lang])
 
   const saved = useMemo(() => schools.filter((s) => savedIds.includes(s.schoolID)), [schools, savedIds])
 
