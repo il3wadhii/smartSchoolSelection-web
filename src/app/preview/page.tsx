@@ -101,7 +101,7 @@ export default function PreviewHome() {
 
             <h1 className="prev-show-h1">
               {h1.map((w, i) => (
-                <span key={i} className={w.on ? 'w hl' : 'w'} style={{ ['--i' as never]: i }}>{w.text}{i < h1.length - 1 ? ' ' : ''}</span>
+                <span key={i} className={w.on ? 'w hl' : 'w'} style={{ ['--i' as never]: i }}>{w.text}{i < h1.length - 1 ? ' ' : ''}</span>
               ))}
             </h1>
             <p className="prev-show-sub">
