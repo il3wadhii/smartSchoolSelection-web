@@ -96,10 +96,14 @@ export function onChildrenChange(cb: () => void): () => void {
 
 export const newChildId = (): string => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-/** Cost info for one school; null when fees are hidden (not signed in). */
-export async function fetchCostInfo(schoolID: number): Promise<SchoolCostInfo | null> {
+/**
+ * Cost info for one school; null when fees are hidden (not signed in).
+ * `lang` is the page language: only 'ar' is sent. It is typed unknown because
+ * `ids.map(fetchCostInfo)` passes the array index there; anything but 'ar' is English.
+ */
+export async function fetchCostInfo(schoolID: number, lang?: unknown): Promise<SchoolCostInfo | null> {
   try {
-    const res = await schoolsAPI.detail(schoolID)
+    const res = await schoolsAPI.detail(schoolID, lang === 'ar' ? 'ar' : undefined)
     const d = res?.data
     if (!res?.success || !d || !d.gradeFees) return null
     return toCostInfo(d)
