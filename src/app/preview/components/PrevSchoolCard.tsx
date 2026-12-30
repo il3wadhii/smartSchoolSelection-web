@@ -26,7 +26,8 @@ export default function PrevSchoolCard({ s }: { s: School }) {
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [logo])
   const showPic = !!logo && !failed
-  const stages = schoolStages(s['Educational Stage'])
+  // the stage dots are worked out from the English stored value (educationalStageEn exists only in Arabic responses)
+  const stages = schoolStages(s.educationalStageEn ?? s['Educational Stage'])
   const stageLabel: Record<StageKey, string> = {
     nur: t('card.stage.nur'),
     kg: t('card.stage.kg'),
