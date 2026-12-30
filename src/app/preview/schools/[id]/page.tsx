@@ -53,7 +53,7 @@ function Stars({ value, empty = '#E3E1D6' }: { value: number; empty?: string }) 
 }
 
 export default function PreviewSchoolDetail() {
-  const { t, n, d, dir } = useI18n()
+  const { t, n, d, dir, lang } = useI18n()
   const params = useParams()
   const id = Number(params?.id)
   const { isAuthenticated } = useAuth()
@@ -88,7 +88,7 @@ export default function PreviewSchoolDetail() {
     ;(async () => {
       try {
         const [detailRes, ratingsRes] = await Promise.all([
-          schoolsAPI.detail(id),
+          schoolsAPI.detail(id, lang),
           schoolsAPI.ratings(id).catch(() => null),
         ])
         if (cancelled) return
@@ -101,7 +101,7 @@ export default function PreviewSchoolDetail() {
       }
     })()
     return () => { cancelled = true }
-  }, [id])
+  }, [id, lang])
 
   const stageGroups = useMemo(() => stageGradeGroups(school?.gradeFees, school?.availability), [school])
   const costInfo = useMemo(() => (school?.gradeFees?.length ? toCostInfo(school) : null), [school])
@@ -152,8 +152,8 @@ export default function PreviewSchoolDetail() {
           <Link href="/preview#schools" className="prev-dback" aria-label={t('school.back.aria')}><ArrowLeft size={18} /></Link>
           <span className="prev-dsave"><SaveHeart id={school.schoolID} /></span>
           <div className="inner">
-            <h1>{school.schoolName}</h1>
-            <div className="area"><MapPin size={15} /> {school.Area}{school.system ? ` · ${school.system}` : ''}</div>
+            <h1><bdi>{school.schoolName}</bdi></h1>
+            <div className="area"><MapPin size={15} /> <bdi>{school.Area}</bdi>{school.system ? <> · <bdi>{school.system}</bdi></> : ''}</div>
             <div className="rate">
               <Stars value={ratingNum} empty="rgba(255,255,255,.5)" />
               <span>{reviewCount > 0 ? t('school.hero.rating', { rating: n(ratingNum, oneDecimal), count: reviewCount }) : t('school.hero.noReviews')}</span>
@@ -194,21 +194,22 @@ export default function PreviewSchoolDetail() {
           <>
             <div className="prev-card prev-about">
               <h3>{t('school.info.about')}</h3>
-              <p>{school.about?.trim() || t('school.info.noDescription')}</p>
+              {/* dir="auto": an English About inside the Arabic page starts on its own side, so its full stop stays at the end */}
+              <p dir="auto">{school.about?.trim() || t('school.info.noDescription')}</p>
             </div>
             <div className="prev-card">
               <h3>{t('school.info.key')}</h3>
-              <div className="prev-kv"><span className="k">{t('school.info.stage')}</span><span className="v">{school['Educational Stage'] || '—'}</span></div>
-              <div className="prev-kv"><span className="k">{t('school.info.curriculum')}</span><span className="v">{school.system || '—'}</span></div>
-              <div className="prev-kv"><span className="k">{t('school.info.languages')}</span><span className="v">{school.languages || '—'}</span></div>
-              <div className="prev-kv"><span className="k">{t('school.info.coed')}</span><span className="v">{school.coedStatus || '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.stage')}</span><span className="v">{school['Educational Stage'] ? <bdi>{school['Educational Stage']}</bdi> : '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.curriculum')}</span><span className="v">{school.system ? <bdi>{school.system}</bdi> : '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.languages')}</span><span className="v">{school.languages ? <bdi>{school.languages}</bdi> : '—'}</span></div>
+              <div className="prev-kv"><span className="k">{t('school.info.coed')}</span><span className="v">{school.coedStatus ? <bdi>{school.coedStatus}</bdi> : '—'}</span></div>
               <div className="prev-kv"><span className="k">{t('school.info.classSize')}</span><span className="v">{classSize ? t('school.info.students', { count: classSize }) : '—'}</span></div>
             </div>
             <div className="prev-card prev-contact">
               <h3>{t('school.contact.title')}</h3>
-              <div className="row"><div className="lbl">{t('school.contact.address')}</div><div className="val">{school.address || '—'}</div></div>
-              <div className="row"><div className="lbl">{t('school.contact.phone')}</div>{phone ? <a className="val link" href={`tel:${phone}`}>{phone}</a> : <div className="val">—</div>}</div>
-              <div className="row"><div className="lbl">{t('school.contact.website')}</div>{url ? <a className="val link" href={url} target="_blank" rel="noopener noreferrer">{url}</a> : <div className="val">—</div>}</div>
+              <div className="row"><div className="lbl">{t('school.contact.address')}</div><div className="val">{school.address ? <bdi>{school.address}</bdi> : '—'}</div></div>
+              <div className="row"><div className="lbl">{t('school.contact.phone')}</div>{phone ? <a className="val link" href={`tel:${phone}`}><bdi>{phone}</bdi></a> : <div className="val">—</div>}</div>
+              <div className="row"><div className="lbl">{t('school.contact.website')}</div>{url ? <a className="val link" href={url} target="_blank" rel="noopener noreferrer"><bdi>{url}</bdi></a> : <div className="val">—</div>}</div>
             </div>
           </>
         )}
@@ -237,7 +238,7 @@ export default function PreviewSchoolDetail() {
                 )}
               </div>
               <div className="prev-locfoot">
-                <div className="addr"><span className="k">{t('school.contact.address')}</span><span className="v">{school.address || '—'}</span></div>
+                <div className="addr"><span className="k">{t('school.contact.address')}</span><span className="v">{school.address ? <bdi>{school.address}</bdi> : '—'}</span></div>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
                   target="_blank"
@@ -331,10 +332,10 @@ export default function PreviewSchoolDetail() {
               reviews.map((r, i) => (
                 <div key={r.ratingID ?? i} className="prev-card prev-revitem">
                   <div className="top">
-                    <span className="who">{r.userName || t('school.reviews.parent')}</span>
+                    <span className="who">{r.userName ? <bdi>{r.userName}</bdi> : t('school.reviews.parent')}</span>
                     <Stars value={Number(r.rating) || 0} />
                   </div>
-                  {r.comment && <p>{r.comment}</p>}
+                  {r.comment && <p dir="auto">{r.comment}</p>}
                   {r.createdOn && <span className="date">{d(new Date(r.createdOn), { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                 </div>
               ))
