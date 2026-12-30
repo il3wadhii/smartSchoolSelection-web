@@ -1,5 +1,5 @@
 // Arabic dictionary of the parents' site: the SAME keys as en.ts (the type below makes a missing
-// key a build error). PHASE 2 — filled in (Dec 2026). Brand-name keys and the three legal-link labels stay ''.
+// key a build error). PHASE 2 — filled in (Dec 2026). Brand-name keys stay ''.
 //  - An empty value (or one starting with TODO) falls back to the English text on the page.
 //  - Say exactly what English says, add nothing. Keep {placeholders}, *asterisks* and <tags> as they are.
 //  - Digits stay Western (0-9); do not write Arabic-Indic digits.
@@ -38,9 +38,9 @@ export const ar: Record<DictKey, string> & Record<string, string> = {
   'theme.night': 'ليل',
   'footer.copyright': '© 2026 Smart School Selection · الكويت',
   'footer.nav': 'الشؤون القانونية والتواصل',
-  'footer.privacy': '',
-  'footer.terms': '',
-  'footer.cookies': '',
+  'footer.privacy': 'الخصوصية',
+  'footer.terms': 'الشروط',
+  'footer.cookies': 'ملفات تعريف الارتباط',
   'footer.contact': 'اتصل بنا',
 
   // ── 2. Home ────────────────────────────────────────────────────────────
