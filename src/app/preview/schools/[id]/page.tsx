@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { schoolsAPI, getImageUrl } from '@/lib/api'
 import { SchoolDetails, Rating } from '@/types'
 import { schoolStages, StageKey, stageGradeGroups, ALL_STAGES } from '@/lib/stages'
+import { stripNameMarkers } from '@/lib/stripMarkers'
 import SaveHeart from '../../components/SaveHeart'
 import CostCalculator from '../../components/CostCalculator'
 import NotifyMe from '../../components/NotifyMe'
@@ -196,7 +197,8 @@ export default function PreviewSchoolDetail() {
             <div className="prev-card prev-about">
               <h3>{t('school.info.about')}</h3>
               {/* dir="auto": an English About inside the Arabic page starts on its own side, so its full stop stays at the end */}
-              <p dir="auto">{school.about?.trim() || t('school.info.noDescription')}</p>
+              {/* stripNameMarkers: the translators' {{name}} markers must never be shown */}
+              <p dir="auto">{stripNameMarkers(school.about).trim() || t('school.info.noDescription')}</p>
             </div>
             <div className="prev-card">
               <h3>{t('school.info.key')}</h3>
