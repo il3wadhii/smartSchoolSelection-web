@@ -9,6 +9,43 @@
 .prev-theme:hover { background: var(--tg-bg-hover); }
 .prev-theme:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 @media (max-width: 480px) { .prev-theme .lbl { display: none; } .prev-theme { padding-right: 4px; } }
+
+/* ── Header fit (loaded after preview.css, so these rules win by specificity) ──────────
+   Widths 375-1300, English and Arabic, signed in and out. Rules:
+   - <=1200px: the five nav links sit behind the menu button (was 860px: between 861 and ~1070px
+     the English row did not fit: logo 145 + nav 381 + actions ~500 = ~1030px of content).
+   - <=860px: Sign in / Sign up / Account / Sign out move into the menu, so the header keeps only
+     logo + language + Day/Night + menu button (always reachable, also at 375px in Arabic).
+   - every header control is at least 44px tall. */
+.prev .prev-header .row { min-width: 0; }
+.prev .prev-header .prev-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.prev .prev-header .prev-signin { min-height: 44px; }
+.prev .prev-header .prev-signin .prev-signin-nm { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prev .prev-header .prev-theme { min-width: 44px; min-height: 44px; justify-content: center; }
+.prev .prev-header .prev-lang { height: 46px; }
+.prev .prev-header .prev-lang :is(button, a) { height: 44px; min-width: 44px; }
+.prev .prev-header .prev-menubtn { width: 44px; height: 44px; }
+/* menu entries for the account: hidden until the header gives them up (<=860px) */
+.prev .prev-header .prev-mnav :is(.acct, .acct-up, .acct-out) { display: none; }
+@media (max-width: 1200px) {
+  .prev .prev-header .prev-nav { display: none; }
+  .prev .prev-header .prev-menubtn { display: inline-flex; }
+  .prev .prev-header .prev-mnav { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: none; padding: 8px 0 12px; }
+  .prev .prev-header .prev-mnav a, .prev .prev-header .prev-mnav .acct-out { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 13px 4px; font-family: var(--font-poppins); font-weight: 700; font-size: 16px; line-height: 1.55; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .prev .prev-header .prev-mnav a:hover { color: var(--teal); }
+  .prev .prev-header .prev-mnav a:last-child { border-bottom: 0; }
+  .prev .prev-header .prev-actions { gap: 10px; }
+}
+@media (max-width: 860px) {
+  .prev .prev-header .prev-actions :is(.prev-signin, .prev-signup, .prev-signout) { display: none; }
+  .prev .prev-header .prev-mnav :is(.acct, .acct-up) { display: block; }
+  .prev .prev-header .prev-mnav .acct-out { display: block; background: transparent; border: 0; text-align: start; cursor: pointer; color: var(--hd-fg, var(--ink)); }
+  .prev .prev-header .prev-mnav .acct-out:hover { color: var(--teal); }
+}
+@media (max-width: 480px) {
+  .prev .prev-header .prev-lang :is(button, a) { padding: 0 8px; }
+}
+
 /* the still backdrop + everything else above it */
 .prev-skyline { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .prev[data-look] { background: transparent; }
