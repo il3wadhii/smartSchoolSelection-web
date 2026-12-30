@@ -100,7 +100,7 @@ export default function FamilyPage() {
     const ids = [...new Set(costKids.map((c) => c.schoolID).filter((x): x is number => x != null))].filter((id) => !infos[id] && !failed[id])
     if (!ids.length) return
     let alive = true
-    Promise.all(ids.map(fetchCostInfo)).then((list) => {
+    Promise.all(ids.map((id) => fetchCostInfo(id, lang))).then((list) => {
       if (!alive) return
       const add: Record<number, SchoolCostInfo> = {}
       const bad: Record<number, boolean> = {}
