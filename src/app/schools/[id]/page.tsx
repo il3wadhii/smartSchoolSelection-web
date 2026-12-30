@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { schoolsAPI } from '@/lib/api'
 import { schoolStages, feesByStageGroups, StageKey } from '@/lib/stages'
+import { stripNameMarkers } from '@/lib/stripMarkers'
 import { SchoolDetails, Rating, RatingStatistics } from '@/types'
 import { useCompare } from '@/contexts/CompareContext'
 import { useSaved } from '@/contexts/SavedContext'
@@ -136,6 +137,8 @@ export default function SchoolDetailPage({ params }: { params: Promise<{ id: str
   const lat = school.location?.latitude
   const lng = school.location?.longitude
   const mapsEmbed = lat && lng ? `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed` : null
+  // About text without translators' {{ }} markers (a text of only markers/spaces shows nothing)
+  const aboutText = stripNameMarkers(school.about).trim()
 
   const highlights = [
     ...(school.languages ? school.languages.split(/[-,/]/).map((l) => l.trim()).filter(Boolean) : []),
@@ -343,10 +346,10 @@ export default function SchoolDetailPage({ params }: { params: Promise<{ id: str
         </div>
 
         {/* About */}
-        {school.about && (
+        {aboutText && (
           <div className="pt-7">
             <h4 className="font-serif text-[15.5px] font-semibold mb-2.5">About the school</h4>
-            <p className="text-sm text-ink/80 leading-relaxed whitespace-pre-wrap">{school.about}</p>
+            <p className="text-sm text-ink/80 leading-relaxed whitespace-pre-wrap">{aboutText}</p>
             {school.URL && (
               <a
                 href={school.URL.startsWith('http') ? school.URL : `https://${school.URL}`}
