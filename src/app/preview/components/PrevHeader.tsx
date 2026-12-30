@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,14 +15,21 @@ export default function PrevHeader() {
   // narrow screens: the nav links live behind a menu button (<=1200px); on phones and small
   // tablets (<=860px) Sign in / Sign up / Account / Sign out live there too (glass.css, "Header fit")
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
+  // closing the menu from inside it (Escape, a link, Sign out) puts the keyboard focus back on the menu button,
+  // so it does not fall to the top of the page when the focused link disappears
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false)
+    menuBtnRef.current?.focus()
+  }, [])
   const pathname = usePathname()
   useEffect(() => { setMenuOpen(false) }, [pathname])
   useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMenu() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+  }, [menuOpen, closeMenu])
   const NAV = [
     ['/preview#schools', t('header.nav.find')],
     ['/preview/map', t('header.nav.map')],
@@ -30,6 +37,9 @@ export default function PrevHeader() {
     ['/preview/saved', t('header.nav.saved')],
     ['/preview/family', t('header.nav.family')],
   ] as const
+  // "Account · Ahmad" (first name only); just "Account" when the name is not known
+  const firstName = user?.name ? user.name.split(' ')[0] : ''
+  const accountLabel = firstName ? <>{t('header.account')} · <bdi>{firstName}</bdi></> : t('header.account')
 
   return (
     <header className="prev-header">
@@ -51,7 +61,7 @@ export default function PrevHeader() {
           {isAuthenticated ? (
             <>
               <Link href="/profile" className="prev-signin">
-                <User size={16} /> <span className="prev-signin-nm">{user?.name ? user.name.split(' ')[0] : t('header.account')}</span>
+                <User size={16} /> <span className="prev-signin-nm">{accountLabel}</span>
               </Link>
               <button type="button" onClick={logout} className="btnT prev-signout">
                 <LogOut size={15} /> {t('header.signOut')}
@@ -64,6 +74,7 @@ export default function PrevHeader() {
             </>
           )}
           <button
+            ref={menuBtnRef}
             type="button"
             className="prev-menubtn"
             aria-label={menuOpen ? t('header.menu.close') : t('header.menu.open')}
@@ -79,22 +90,22 @@ export default function PrevHeader() {
         <nav id="prev-mnav" className="prev-mnav" aria-label={t('header.menu.label')}>
           <div className="prev-c">
             {NAV.map(([href, label]) => (
-              <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>
+              <Link key={href} href={href} onClick={closeMenu}>{label}</Link>
             ))}
             {isAuthenticated ? (
               <>
-                <Link href="/profile" onClick={() => setMenuOpen(false)} className="acct">
-                  {user?.name ? user.name.split(' ')[0] : t('header.account')}
+                <Link href="/profile" onClick={closeMenu} className="acct">
+                  {accountLabel}
                 </Link>
                 {/* shown only <=860px (glass.css), where the header's Sign out button gives way to the menu button */}
-                <button type="button" className="acct-out" onClick={() => { setMenuOpen(false); logout() }}>
+                <button type="button" className="acct-out" onClick={() => { closeMenu(); logout() }}>
                   {t('header.signOut')}
                 </button>
               </>
             ) : (
               <>
-                <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">{t('header.signIn')}</Link>
-                <Link href="/preview/signup" onClick={() => setMenuOpen(false)} className="acct-up">{t('header.signUp')}</Link>
+                <Link href="/preview/login" onClick={closeMenu} className="acct">{t('header.signIn')}</Link>
+                <Link href="/preview/signup" onClick={closeMenu} className="acct-up">{t('header.signUp')}</Link>
               </>
             )}
           </div>
