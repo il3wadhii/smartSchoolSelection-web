@@ -12,11 +12,13 @@
 
 /* ── Header fit (loaded after preview.css, so these rules win by specificity) ──────────
    Widths 375-1300, English and Arabic, signed in and out. Rules:
-   - <=1200px: the five nav links sit behind the menu button (was 860px: between 861 and ~1070px
-     the English row did not fit: logo 145 + nav 381 + actions ~500 = ~1030px of content).
-   - <=860px: Sign in / Sign up / Account / Sign out move into the menu, so the header keeps only
-     logo + language + Day/Night + menu button (always reachable, also at 375px in Arabic).
-   - every header control is at least 44px tall. */
+    - <=1200px: the five nav links sit behind the menu button (was 860px: between 861 and ~1070px
+      the English row did not fit: logo 145 + nav 381 + actions ~500 = ~1030px of content).
+    - <=860px: Sign in / Sign up / Account / Sign out move into the menu, so the header keeps only
+      logo + language + Day/Night + menu button (always reachable, also at 375px in Arabic).
+    - every header control is at least 44px tall.
+    - the open menu never grows taller than the screen below the header: it scrolls inside itself
+      (so Sign out stays reachable on a short phone held sideways). */
 .prev .prev-header .row { min-width: 0; }
 .prev .prev-header .prev-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .prev .prev-header .prev-signin { min-height: 44px; }
@@ -30,7 +32,7 @@
 @media (max-width: 1200px) {
   .prev .prev-header .prev-nav { display: none; }
   .prev .prev-header .prev-menubtn { display: inline-flex; }
-  .prev .prev-header .prev-mnav { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: none; padding: 8px 0 12px; }
+  .prev .prev-header .prev-mnav { display: block; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 70px); overflow-y: auto; background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: none; padding: 8px 0 12px; }
   .prev .prev-header .prev-mnav a, .prev .prev-header .prev-mnav .acct-out { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 13px 4px; font-family: var(--font-poppins); font-weight: 700; font-size: 16px; line-height: 1.55; color: var(--ink); border-bottom: 1px solid var(--line); }
   .prev .prev-header .prev-mnav a:hover { color: var(--teal); }
   .prev .prev-header .prev-mnav a:last-child { border-bottom: 0; }
@@ -101,6 +103,10 @@
   .prev-lookswitch { left: 10px; bottom: 10px; padding-left: 10px; font-size: 11px; }
   .prev-lookswitch button { padding: 6px 7px; }
 }
+
+/* School page "About": the stored text has line breaks between paragraphs; keep them, collapse stray spaces
+   (preview.css had pre-wrap, which also kept runs of spaces left behind by removed name markers). */
+.prev .prev-about p { white-space: pre-line; }
 
 /* ── The design itself (both palettes, night and day) lives in night.css ── */
 
