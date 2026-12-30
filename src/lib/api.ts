@@ -115,19 +115,20 @@ export const authAPI = {
 
 // ─── Schools (public browse; fees/seats only when logged in) ────────────────
 
+// `lang` is sent only for Arabic (?lang=ar); English requests carry no lang param.
 export const schoolsAPI = {
-  list: async (page: number = 1, limit: number = 50): Promise<ApiResponse> => {
-    const response = await api.get('/api/schools', { params: { page, limit } })
+  list: async (page: number = 1, limit: number = 50, lang?: 'en' | 'ar'): Promise<ApiResponse> => {
+    const response = await api.get('/api/schools', { params: { page, limit, ...(lang === 'ar' ? { lang } : {}) } })
     return response.data
   },
 
-  detail: async (id: number): Promise<ApiResponse> => {
-    const response = await api.get(`/api/schools/${id}`)
+  detail: async (id: number, lang?: 'en' | 'ar'): Promise<ApiResponse> => {
+    const response = await api.get(`/api/schools/${id}`, lang === 'ar' ? { params: { lang } } : undefined)
     return response.data
   },
 
-  filters: async (): Promise<ApiResponse> => {
-    const response = await api.get('/api/schools/filters')
+  filters: async (lang?: 'en' | 'ar'): Promise<ApiResponse> => {
+    const response = await api.get('/api/schools/filters', lang === 'ar' ? { params: { lang } } : undefined)
     return response.data
   },
 
@@ -141,8 +142,8 @@ export const schoolsAPI = {
     return response.data
   },
 
-  compare: async (schoolIds: number[]): Promise<ApiResponse> => {
-    const response = await api.post('/api/schools/compare', { schoolIds })
+  compare: async (schoolIds: number[], lang?: 'en' | 'ar'): Promise<ApiResponse> => {
+    const response = await api.post('/api/schools/compare', { schoolIds }, lang === 'ar' ? { params: { lang } } : undefined)
     return response.data
   },
 
