@@ -15,7 +15,7 @@ import OrbitStage from './components/OrbitStage'
 import { Map as MapIcon, ArrowRight, Search, Check } from 'lucide-react'
 
 export default function PreviewHome() {
-  const { t, n } = useI18n()
+  const { t, n, lang } = useI18n()
   const [schools, setSchools] = useState<School[]>([])
   const [totals, setTotals] = useState<{ schools: number; reviews: number } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -25,7 +25,7 @@ export default function PreviewHome() {
     setLoading(true)
     setFailed(false)
     try {
-      const [list, filters] = await Promise.all([schoolsAPI.list(1, 200), schoolsAPI.filters()])
+      const [list, filters] = await Promise.all([schoolsAPI.list(1, 200, lang), schoolsAPI.filters(lang)])
       if (list.success && list.data) setSchools(list.data.schools || [])
       else setFailed(true)
       if (filters.success && filters.data?.totals) setTotals(filters.data.totals)
@@ -34,7 +34,7 @@ export default function PreviewHome() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     load()
@@ -98,7 +98,7 @@ export default function PreviewHome() {
 
             <h1 className="prev-show-h1">
               {h1.map((w, i) => (
-                <span key={i} className={w.on ? 'w hl' : 'w'} style={{ ['--i' as never]: i }}>{w.text}{i < h1.length - 1 ? ' ' : ''}</span>
+                <span key={i} className={w.on ? 'w hl' : 'w'} style={{ ['--i' as never]: i }}>{w.text}{i < h1.length - 1 ? ' ' : ''}</span>
               ))}
             </h1>
             <p className="prev-show-sub">
