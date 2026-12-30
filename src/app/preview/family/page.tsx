@@ -41,7 +41,7 @@ function savedNote(d: ChildSaved, t: TFn): string {
 }
 
 export default function FamilyPage() {
-  const { t, n: fmt } = useI18n()
+  const { t, n: fmt, lang } = useI18n()
   const { isAuthenticated, isLoading } = useAuth()
   const kids = useChildren(isAuthenticated)
   const [editing, setEditing] = useState<string | null>(null) // 'new' | childID
@@ -69,16 +69,17 @@ export default function FamilyPage() {
     return onChildrenChange(() => setDevice(loadChildren()))
   }, [isAuthenticated])
 
+  // the school list follows the page language (names and images only are used here)
   useEffect(() => {
     let alive = true
-    schoolsAPI.list(1, 200).then((res) => {
+    schoolsAPI.list(1, 200, lang).then((res) => {
       if (alive && res.success && res.data) {
         const list: Opt[] = (res.data.schools || []).map((s: any) => ({ schoolID: s.schoolID, schoolName: s.schoolName, schoolImgURL: s.schoolImgURL }))
         setSchools(list.sort((a, b) => a.schoolName.localeCompare(b.schoolName)))
       }
     }).catch(() => {})
     return () => { alive = false }
-  }, [])
+  }, [lang])
 
   const editChild: ServerChild | null = editing && editing !== 'new' ? kids.children.find((c) => String(c.childID) === editing) || null : null
   // an id that is not in the list (deleted, or not ours) falls back to the list;
