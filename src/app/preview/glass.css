@@ -22,7 +22,8 @@
 .prev .prev-header .row { min-width: 0; }
 .prev .prev-header .prev-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .prev .prev-header .prev-signin { min-height: 44px; }
-.prev .prev-header .prev-signin .prev-signin-nm { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "Account · Name": 150px (was 110px for the name alone) */
+.prev .prev-header .prev-signin .prev-signin-nm { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prev .prev-header .prev-theme { min-width: 44px; min-height: 44px; justify-content: center; }
 .prev .prev-header .prev-lang { height: 46px; }
 .prev .prev-header .prev-lang :is(button, a) { height: 44px; min-width: 44px; }
