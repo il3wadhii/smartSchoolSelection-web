@@ -59,7 +59,7 @@ export default function PrevHeader() {
           ) : (
             <>
               <Link href="/preview/login" className="prev-signin">{t('header.signIn')}</Link>
-              <Link href="/preview/signup" className="btnT">{t('header.signUp')}</Link>
+              <Link href="/preview/signup" className="btnT prev-signup">{t('header.signUp')}</Link>
             </>
           )}
           <button
@@ -85,7 +85,11 @@ export default function PrevHeader() {
                 {user?.name ? user.name.split(' ')[0] : t('header.account')}
               </Link>
             ) : (
-              <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">{t('header.signIn')}</Link>
+              <>
+                <Link href="/preview/login" onClick={() => setMenuOpen(false)} className="acct">{t('header.signIn')}</Link>
+                {/* hidden everywhere except Arabic on phones (rtl.css), where the header's Sign up button gives way to the logo */}
+                <Link href="/preview/signup" onClick={() => setMenuOpen(false)} className="acct-up">{t('header.signUp')}</Link>
+              </>
             )}
           </div>
         </nav>
